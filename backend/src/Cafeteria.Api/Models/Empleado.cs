@@ -1,0 +1,11 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Cafeteria.Api.Models;
+namespace Cafeteria.Api.Models;
+public class Empleado
+{
+    public bool Estado { get; set; } = true;
+    public int UsuarioId { get; set; }
+    [ForeignKey("UsuarioId")]
+    public Usuario User { get; set; }
+    public ICollection<Empleado_Rol> EmpleadoRoles { get; set; } = new List<Empleado_Rol>();
+}
