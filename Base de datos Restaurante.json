@@ -1,0 +1,2301 @@
+{
+  "tables": [
+    {
+      "id": "gLzfFfSTB42G9QfeLIDs_",
+      "name": "Facturas",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "sGqaWTsuKi9AYmSjObP3Y",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "l8p7a0syDAJyiyALsACrH",
+          "name": "id_pago",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "mlP1KfK4G8IuMGrfNTmQ2",
+          "name": "id_datos_fiscales",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "X4aJ0wnt9M2gr_KBFuHkX",
+          "name": "numero_factura",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "100"
+        },
+        {
+          "id": "xZAl8jqMLZQt_TrbQXQzn",
+          "name": "codigo_autorizacion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "N0tKZ6t3K4DPN1GC8KeRH",
+          "name": "fecha_emision",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "Wt0pb3qKD9vPq0suxbFtT",
+          "name": "estado",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 54,
+      "y": 425
+    },
+    {
+      "id": "cc7jwjjrK_D0mT4dUfcXk",
+      "name": "Detalle_Pagos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "pt91LTe-vpV6hsjh-S4MX",
+          "name": "id_pago",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "1vjVIyjDAWOjctxIaLEV9",
+          "name": "id_metodo_pago",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "T9Y3e6zNG_qtqE_1QXFID",
+          "name": "monto",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,2"
+        },
+        {
+          "id": "-tyub1Q9ugR2L2kcmIv2Z",
+          "name": "referencia",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 308,
+      "y": 425
+    },
+    {
+      "id": "gDv1tdN3dQRHV1zBylZzj",
+      "name": "Metodos_Pago",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "ZQfT9DOAwanSgQnvTaHNN",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "8SCtJPaPRJuG_D3fcYALw",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "0d0kXRbr_9BPie5wbEXNG",
+          "name": "descripcion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 562,
+      "y": 425
+    },
+    {
+      "id": "hCrKSguq1TRGpNfqnHXQa",
+      "name": "Pagos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "ztH1Oc9V53XSehLn296Bg",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "ElqmTT49P4skPOt83GZmJ",
+          "name": "id_pedido",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "bKC6_wM2qrfHA9GjN9TPC",
+          "name": "id_turno_caja",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "bfi4KRoGS8Js4IUr48UtB",
+          "name": "fecha_pago",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "ZfgznKBBhyJFFv8TNav8I",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 816,
+      "y": 425
+    },
+    {
+      "id": "lUZHzewBO9hbg1hFGZPc5",
+      "name": "Cajas_Turnos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "AyBnH0k3UenlbP-CsYDn3",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "utrDkHXRup_B3xNZfBDPE",
+          "name": "id_empleado",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "Wg98XFCQOs53S42peqhh0",
+          "name": "fecha_apertura",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "W2kNUOLK9Arj2UBKNUZbS",
+          "name": "fecha_cierre",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "qD9aKgs6SeYX7tA07PBG3",
+          "name": "monto_inicial",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,2"
+        },
+        {
+          "id": "1AgACMfbZW0s3BXJGntav",
+          "name": "monto_final_declarado",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "10,2"
+        },
+        {
+          "id": "6jXA_Gq6GONSI6mPr1gsP",
+          "name": "estado",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1070,
+      "y": 425
+    },
+    {
+      "id": "WTHCGmQPIInJioaw8wjXY",
+      "name": "Pedidos_Items_Notas",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "5ZKdM9Q6cD63LMr254kFf",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "V7U7mOvtQd0nESxOnIrOv",
+          "name": "id_pedido",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "QpjffaLlbh8SoEAst9HaP",
+          "name": "id_producto",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "cfbRSHbgr1KxWez4J6bJN",
+          "name": "nota",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1324,
+      "y": 425
+    },
+    {
+      "id": "LbnR6Kq9bG7vJPuhiAqvQ",
+      "name": "Pedidos_Items",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "HELfQKoWh8G8Z9bhzsqTo",
+          "name": "id_pedido",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "au0YnToIPeK3aqaWGo81T",
+          "name": "id_producto",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "pgEDfF2d9nWdRb1VCBkwY",
+          "name": "cantidad",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "O24Gp_H56yw0cR_3DHdJH",
+          "name": "precio_uni",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,2"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1578,
+      "y": 425
+    },
+    {
+      "id": "zTYnIda2QETRCb6xs2oPo",
+      "name": "Pedidos_Mesas",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "LvTlJ6dJD3Quj7MDouNXp",
+          "name": "id_pedido",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "6pt1gXGtdbsO4SQ_MPcan",
+          "name": "id_mesa",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1832,
+      "y": 425
+    },
+    {
+      "id": "i54KgiFtCd7KCVSn0BZVr",
+      "name": "Pedidos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "WlclAHgHqfhJ43LKJ-dQD",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "q7KrsdPvHh8B7skCwlYH9",
+          "name": "id_estado",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "41bnRCFPm8oLldnBI3zpT",
+          "name": "notas_generales",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "iXm3Oaj8wZtmo9LBZAGWa",
+          "name": "fecha_create",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "Nia5Rsqt4orp6pFozOH-5",
+          "name": "id_mesero",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "ZoJUAlghCyrh1CXyvHS-P",
+          "name": "id_cliente",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2086,
+      "y": 425
+    },
+    {
+      "id": "inxMNtPrHv_1L6zBHYnVD",
+      "name": "Estados_Pedido",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "LObfQ5Iq6qWx8p4UwBrum",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "hJyQHog7ZRuwhsctaviu4",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        },
+        {
+          "id": "139RI7nQH1PbaWBunesGT",
+          "name": "descripcion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2340,
+      "y": 425
+    },
+    {
+      "id": "K8QDRrn-u5aKTthW5QSXY",
+      "name": "Reservaciones",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "fmZx-qkV9hCKZrHY0m-eV",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "5aKCKQSaPeZqBZ57XrSnL",
+          "name": "id_cliente",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "5zge_6t8det_8bd99zVFu",
+          "name": "id_mesa",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "47XOJVcq26KCkIEkaEut2",
+          "name": "fecha_hora_reserva",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "K_PxemKom4LtbUAym-p7M",
+          "name": "cantidad_personas",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "0Qz3cowt4N1Zx12ICKUpE",
+          "name": "estado",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2594,
+      "y": 425
+    },
+    {
+      "id": "Zqi6eINRhcfCWc437TLxA",
+      "name": "Mesas",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "5BRNiPPJ1CJfwQF-RnLs4",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "XTPVwj8MV1kpbGa7U40BH",
+          "name": "numero_mesa",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "ZFbRPUkA0R4ELhzRTXsXD",
+          "name": "capacidad",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "cstdXfLT5RHTFvJLYEZud",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2848,
+      "y": 425
+    },
+    {
+      "id": "4tXXDtf39uY_y22rUr8JK",
+      "name": "Movimientos_Inventario",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "znBvjiQu0OCeR_fWZGj-u",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "A1CjWW0c2y4AhUc7N6FMH",
+          "name": "id_insumo",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "DjPWcTo2D7-Kero0TW3Cf",
+          "name": "id_usuario",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "MQcTmoo35dfxMy1qNt1qb",
+          "name": "tipo_movimiento",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        },
+        {
+          "id": "LucLf1ecg54lOV8Ml2PD_",
+          "name": "cantidad",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,3"
+        },
+        {
+          "id": "la_kdj9EenuyzTRuvkL_7",
+          "name": "fecha",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "_30inoSGYS6YS1g20CuYd",
+          "name": "motivo",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 3102,
+      "y": 425
+    },
+    {
+      "id": "p_u9lMQJ4kaqPX-P2vs0X",
+      "name": "Recetas_Ingredientes",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "-WWn9pElOyA-SktvxjHKA",
+          "name": "id_producto",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "q60EaTTfS62eByi80EpnD",
+          "name": "id_insumo",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "4X9CVg-lzvaHEz1VriIcC",
+          "name": "cantidad_requerida",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,3"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 3102,
+      "y": 40
+    },
+    {
+      "id": "fYggagbIETkib5isynJc9",
+      "name": "Insumos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "bs85ZZk7ml_d1z4RYpuo3",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "R-TNQHCf2cW2Ho4mM03I8",
+          "name": "codigo",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "100"
+        },
+        {
+          "id": "sr6ru_bkaTRsfj_lUxqZB",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "WbRacP3hdo6hWLZDr1TEU",
+          "name": "stock_minimo",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,3"
+        },
+        {
+          "id": "XTd3wdxe6G0D2ihZm_qus",
+          "name": "id_unidad_medida",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "Fyf2SF7UJiisWWZoztpJE",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2848,
+      "y": 40
+    },
+    {
+      "id": "Myselxgm2pXy1bC9tSr7_",
+      "name": "Productos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "dlJGntv-YmBv9jXA6d-th",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "hOYOKK4mFJtAEdtOZHwBa",
+          "name": "codigo",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "swMK63nUhzFHKk-OPwVph",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "gSjtgriZS9AQ5e19ATRoR",
+          "name": "descripcion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "SmPi5rbaeodSJ8jG4ihKu",
+          "name": "precio",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "10,2"
+        },
+        {
+          "id": "lU-wpDzA72Xh-YE7UsjFn",
+          "name": "img",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "VA6kSWn6DeTLRBheVUWhZ",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "bCHpGubk0Hdb70zQL006h",
+          "name": "id_categoria",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2594,
+      "y": 40
+    },
+    {
+      "id": "ghT840n3mTlYC17etF71S",
+      "name": "Empleados_Roles",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "u-T9ioprfFXVlSmgLh3YY",
+          "name": "id_usuario",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "47E780EI7cTxUSFuTf_8c",
+          "name": "id_rol",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2340,
+      "y": 40
+    },
+    {
+      "id": "bES-Y42drXWQldJchUnxy",
+      "name": "Empleados",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "wO_KeQQKPKDs9U4rsL__F",
+          "name": "id_usuario",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "nbnTybpSpg1pLsdMErc6E",
+          "name": "activo",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 2086,
+      "y": 40
+    },
+    {
+      "id": "2O8N_2K6Pps0Yu6MOXisg",
+      "name": "Clientes_Datos_Fiscales",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "8ZHaODyBgS4UMrtcita_T",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "7pH_3EpmYfZK_SvM9rdYn",
+          "name": "id_cliente",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "1KN6yBBM6XjgJ6o-0Rx2Q",
+          "name": "razon_social",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "KnN-iK3hY6pHh2bkFDR7B",
+          "name": "numero_documento",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        },
+        {
+          "id": "tfU5uk_65iHHES8QOzvU7",
+          "name": "tipo_documento",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        }
+      ],
+      "indices": [
+        {
+          "id": 0,
+          "name": "",
+          "fields": [
+            "id_cliente",
+            "numero_documento",
+            "tipo_documento"
+          ],
+          "unique": true
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1832,
+      "y": 40
+    },
+    {
+      "id": "p02C0LjZlLxNhzL_BsdZR",
+      "name": "Clientes",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "Zp1vfPpx1XxFPBzR3ct2a",
+          "name": "id_usuario",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1578,
+      "y": 40
+    },
+    {
+      "id": "UuEpscULUKcbcVUpf3Uqa",
+      "name": "Sesiones",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "z7LKnIpkboZ7uzfvd-x6A",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "cgSeBRrBRP7QHrK0WmKW8",
+          "name": "id_usuario",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "rYt6YO1-E73ZrK6j4d0Dz",
+          "name": "token",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "NXRP0-8KEQqLUgAAHJH5l",
+          "name": "fecha_inicio",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "29yWY7Ls8YwVnNTAWZ34N",
+          "name": "fecha_expiracion",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1324,
+      "y": 40
+    },
+    {
+      "id": "qu-sOi_S7_1i-Yt4noaA9",
+      "name": "Usuarios",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "Ny2-u0VRYQvGC5BJhUOzp",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "8c9wuXJ96X2jFt160LZcp",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "v5xsTuh8L3AaN7aqnv9YP",
+          "name": "apellido",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "5lIpbwaGynrPjgPohJ4r6",
+          "name": "email",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "oKodd-A0qI4WhVxvCKoIC",
+          "name": "id_genero",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 1070,
+      "y": 40
+    },
+    {
+      "id": "QsAzsUxqpRf4R0171od8k",
+      "name": "Unidades_Medida",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "ZVIgzz2B0x-Fi7160nnFN",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "QPgqfUv1BC_V-wAYvWck9",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "100"
+        },
+        {
+          "id": "_e2CreLigUkVoxbov28H_",
+          "name": "abreviatura",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "20"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 816,
+      "y": 40
+    },
+    {
+      "id": "J1HtT5m0UuKY1kZckVuSC",
+      "name": "Generos",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "KWCjxj5PnAJSOzooRBIyD",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "EhocQA-RxWoGYRTxboLPE",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "50"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 562,
+      "y": 40
+    },
+    {
+      "id": "d4cJrF4S5EnCkqQxakeIG",
+      "name": "Roles",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "P5mzveICLt8jS6cF6smxw",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "5tWpEw9_wp9y_0Pu-JjBG",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "kWV-FAvqIN_wy4pTUiIuZ",
+          "name": "descripcion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "WddBa2NxbCB_hTebf3jgX",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 308,
+      "y": 40
+    },
+    {
+      "id": "nNfpDwg609Wh_fBFaZFPG",
+      "name": "Categorias",
+      "comment": "",
+      "color": "#175e7a",
+      "fields": [
+        {
+          "id": "DVXk0tEx3JsA_IxF0U-gf",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": ""
+        },
+        {
+          "id": "GOTBThK_C-_oG0bCM5DVy",
+          "name": "nombre",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "GR9aP9uWxIlEhuqYeIFMH",
+          "name": "slug",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "zsYBB3z6K5akcrVCKdxeY",
+          "name": "descripcion",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "",
+          "size": "255"
+        },
+        {
+          "id": "euOYnJjKxSeYD0v5zTqC8",
+          "name": "estado",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false,
+      "x": 54,
+      "y": 40
+    }
+  ],
+  "relationships": [
+    {
+      "id": "gDWesq5zjiShHbze3OZWJ",
+      "name": "fk_Generos_Usuarios",
+      "startTableId": "J1HtT5m0UuKY1kZckVuSC",
+      "endTableId": "qu-sOi_S7_1i-Yt4noaA9",
+      "fields": [
+        {
+          "startFieldId": "KWCjxj5PnAJSOzooRBIyD",
+          "endFieldId": "oKodd-A0qI4WhVxvCKoIC"
+        }
+      ],
+      "startFieldId": "KWCjxj5PnAJSOzooRBIyD",
+      "endFieldId": "oKodd-A0qI4WhVxvCKoIC",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "EvD58PcQlCaZSFKs4amdR",
+      "name": "fk_Usuarios_Sesiones",
+      "startTableId": "qu-sOi_S7_1i-Yt4noaA9",
+      "endTableId": "UuEpscULUKcbcVUpf3Uqa",
+      "fields": [
+        {
+          "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+          "endFieldId": "cgSeBRrBRP7QHrK0WmKW8"
+        }
+      ],
+      "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+      "endFieldId": "cgSeBRrBRP7QHrK0WmKW8",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "DIan4o5ti_OoIHIJAQx3C",
+      "name": "fk_Usuarios_Clientes",
+      "startTableId": "qu-sOi_S7_1i-Yt4noaA9",
+      "endTableId": "p02C0LjZlLxNhzL_BsdZR",
+      "fields": [
+        {
+          "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+          "endFieldId": "Zp1vfPpx1XxFPBzR3ct2a"
+        }
+      ],
+      "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+      "endFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+      "cardinality": "one_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "OiL5rftAeXrR_5JajUKcw",
+      "name": "fk_Clientes_Datos_Fiscales",
+      "startTableId": "p02C0LjZlLxNhzL_BsdZR",
+      "endTableId": "2O8N_2K6Pps0Yu6MOXisg",
+      "fields": [
+        {
+          "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+          "endFieldId": "7pH_3EpmYfZK_SvM9rdYn"
+        }
+      ],
+      "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+      "endFieldId": "7pH_3EpmYfZK_SvM9rdYn",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "FXSp2Ov2xb1x0Oe6z62TV",
+      "name": "fk_Usuarios_Empleados",
+      "startTableId": "qu-sOi_S7_1i-Yt4noaA9",
+      "endTableId": "bES-Y42drXWQldJchUnxy",
+      "fields": [
+        {
+          "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+          "endFieldId": "wO_KeQQKPKDs9U4rsL__F"
+        }
+      ],
+      "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+      "endFieldId": "wO_KeQQKPKDs9U4rsL__F",
+      "cardinality": "one_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "64gD2PS-2LkTRKNB9zqOq",
+      "name": "fk_Empleados_Empleados_Roles",
+      "startTableId": "bES-Y42drXWQldJchUnxy",
+      "endTableId": "ghT840n3mTlYC17etF71S",
+      "fields": [
+        {
+          "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+          "endFieldId": "u-T9ioprfFXVlSmgLh3YY"
+        }
+      ],
+      "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+      "endFieldId": "u-T9ioprfFXVlSmgLh3YY",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "7BZ65q1FV9ssp_HdzUYOm",
+      "name": "fk_Roles_Empleados_Roles",
+      "startTableId": "d4cJrF4S5EnCkqQxakeIG",
+      "endTableId": "ghT840n3mTlYC17etF71S",
+      "fields": [
+        {
+          "startFieldId": "P5mzveICLt8jS6cF6smxw",
+          "endFieldId": "47E780EI7cTxUSFuTf_8c"
+        }
+      ],
+      "startFieldId": "P5mzveICLt8jS6cF6smxw",
+      "endFieldId": "47E780EI7cTxUSFuTf_8c",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "a9djclnXgOQ-lufI4MVen",
+      "name": "fk_Categorias_Productos",
+      "startTableId": "nNfpDwg609Wh_fBFaZFPG",
+      "endTableId": "Myselxgm2pXy1bC9tSr7_",
+      "fields": [
+        {
+          "startFieldId": "DVXk0tEx3JsA_IxF0U-gf",
+          "endFieldId": "bCHpGubk0Hdb70zQL006h"
+        }
+      ],
+      "startFieldId": "DVXk0tEx3JsA_IxF0U-gf",
+      "endFieldId": "bCHpGubk0Hdb70zQL006h",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "hqTk2HBMw39nxoLB3Dj9R",
+      "name": "fk_Unidades_Insumos",
+      "startTableId": "QsAzsUxqpRf4R0171od8k",
+      "endTableId": "fYggagbIETkib5isynJc9",
+      "fields": [
+        {
+          "startFieldId": "ZVIgzz2B0x-Fi7160nnFN",
+          "endFieldId": "XTd3wdxe6G0D2ihZm_qus"
+        }
+      ],
+      "startFieldId": "ZVIgzz2B0x-Fi7160nnFN",
+      "endFieldId": "XTd3wdxe6G0D2ihZm_qus",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "LYJDdkjyYhH7yDbuo1cFO",
+      "name": "fk_Productos_Recetas",
+      "startTableId": "Myselxgm2pXy1bC9tSr7_",
+      "endTableId": "p_u9lMQJ4kaqPX-P2vs0X",
+      "fields": [
+        {
+          "startFieldId": "dlJGntv-YmBv9jXA6d-th",
+          "endFieldId": "-WWn9pElOyA-SktvxjHKA"
+        }
+      ],
+      "startFieldId": "dlJGntv-YmBv9jXA6d-th",
+      "endFieldId": "-WWn9pElOyA-SktvxjHKA",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "ghYmzFOaXvoxXKzlsKpG2",
+      "name": "fk_Insumos_Recetas",
+      "startTableId": "fYggagbIETkib5isynJc9",
+      "endTableId": "p_u9lMQJ4kaqPX-P2vs0X",
+      "fields": [
+        {
+          "startFieldId": "bs85ZZk7ml_d1z4RYpuo3",
+          "endFieldId": "q60EaTTfS62eByi80EpnD"
+        }
+      ],
+      "startFieldId": "bs85ZZk7ml_d1z4RYpuo3",
+      "endFieldId": "q60EaTTfS62eByi80EpnD",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "v7CyPzUGz2f4tcbT9QGu4",
+      "name": "fk_Insumos_Movimientos",
+      "startTableId": "fYggagbIETkib5isynJc9",
+      "endTableId": "4tXXDtf39uY_y22rUr8JK",
+      "fields": [
+        {
+          "startFieldId": "bs85ZZk7ml_d1z4RYpuo3",
+          "endFieldId": "A1CjWW0c2y4AhUc7N6FMH"
+        }
+      ],
+      "startFieldId": "bs85ZZk7ml_d1z4RYpuo3",
+      "endFieldId": "A1CjWW0c2y4AhUc7N6FMH",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "DAB4lBR4bHZ80BCrFvASy",
+      "name": "fk_Usuarios_Movimientos",
+      "startTableId": "qu-sOi_S7_1i-Yt4noaA9",
+      "endTableId": "4tXXDtf39uY_y22rUr8JK",
+      "fields": [
+        {
+          "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+          "endFieldId": "DjPWcTo2D7-Kero0TW3Cf"
+        }
+      ],
+      "startFieldId": "Ny2-u0VRYQvGC5BJhUOzp",
+      "endFieldId": "DjPWcTo2D7-Kero0TW3Cf",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "O_vM7ZPs53g5Sd6kgC4-T",
+      "name": "fk_Clientes_Reservaciones",
+      "startTableId": "p02C0LjZlLxNhzL_BsdZR",
+      "endTableId": "K8QDRrn-u5aKTthW5QSXY",
+      "fields": [
+        {
+          "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+          "endFieldId": "5aKCKQSaPeZqBZ57XrSnL"
+        }
+      ],
+      "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+      "endFieldId": "5aKCKQSaPeZqBZ57XrSnL",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "FLYvRmHEtFRyIdVwQC0jH",
+      "name": "fk_Mesas_Reservaciones",
+      "startTableId": "Zqi6eINRhcfCWc437TLxA",
+      "endTableId": "K8QDRrn-u5aKTthW5QSXY",
+      "fields": [
+        {
+          "startFieldId": "5BRNiPPJ1CJfwQF-RnLs4",
+          "endFieldId": "5zge_6t8det_8bd99zVFu"
+        }
+      ],
+      "startFieldId": "5BRNiPPJ1CJfwQF-RnLs4",
+      "endFieldId": "5zge_6t8det_8bd99zVFu",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "0UWpfKmLvAZaB6rWzu296",
+      "name": "fk_Estados_Pedido_Pedidos",
+      "startTableId": "inxMNtPrHv_1L6zBHYnVD",
+      "endTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "fields": [
+        {
+          "startFieldId": "LObfQ5Iq6qWx8p4UwBrum",
+          "endFieldId": "q7KrsdPvHh8B7skCwlYH9"
+        }
+      ],
+      "startFieldId": "LObfQ5Iq6qWx8p4UwBrum",
+      "endFieldId": "q7KrsdPvHh8B7skCwlYH9",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "ZKBpZV1p_lYBvDmvoOo7W",
+      "name": "fk_Empleados_Pedidos",
+      "startTableId": "bES-Y42drXWQldJchUnxy",
+      "endTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "fields": [
+        {
+          "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+          "endFieldId": "Nia5Rsqt4orp6pFozOH-5"
+        }
+      ],
+      "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+      "endFieldId": "Nia5Rsqt4orp6pFozOH-5",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "5PofPWoBaH6dJqrRmWKDL",
+      "name": "fk_Clientes_Pedidos",
+      "startTableId": "p02C0LjZlLxNhzL_BsdZR",
+      "endTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "fields": [
+        {
+          "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+          "endFieldId": "ZoJUAlghCyrh1CXyvHS-P"
+        }
+      ],
+      "startFieldId": "Zp1vfPpx1XxFPBzR3ct2a",
+      "endFieldId": "ZoJUAlghCyrh1CXyvHS-P",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "6pBoPCtq_kypVy-NXteor",
+      "name": "fk_Pedidos_Pedidos_Mesas",
+      "startTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "endTableId": "zTYnIda2QETRCb6xs2oPo",
+      "fields": [
+        {
+          "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+          "endFieldId": "LvTlJ6dJD3Quj7MDouNXp"
+        }
+      ],
+      "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+      "endFieldId": "LvTlJ6dJD3Quj7MDouNXp",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "Jd-6s8XzK23kQPsY_gYap",
+      "name": "fk_Mesas_Pedidos_Mesas",
+      "startTableId": "Zqi6eINRhcfCWc437TLxA",
+      "endTableId": "zTYnIda2QETRCb6xs2oPo",
+      "fields": [
+        {
+          "startFieldId": "5BRNiPPJ1CJfwQF-RnLs4",
+          "endFieldId": "6pt1gXGtdbsO4SQ_MPcan"
+        }
+      ],
+      "startFieldId": "5BRNiPPJ1CJfwQF-RnLs4",
+      "endFieldId": "6pt1gXGtdbsO4SQ_MPcan",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "lXbNA2AfATG58qfNYYQwP",
+      "name": "fk_Pedidos_Pedidos_Items",
+      "startTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "endTableId": "LbnR6Kq9bG7vJPuhiAqvQ",
+      "fields": [
+        {
+          "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+          "endFieldId": "HELfQKoWh8G8Z9bhzsqTo"
+        }
+      ],
+      "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+      "endFieldId": "HELfQKoWh8G8Z9bhzsqTo",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "AfXH67_U_Fh38DZbwIlUJ",
+      "name": "fk_Productos_Pedidos_Items",
+      "startTableId": "Myselxgm2pXy1bC9tSr7_",
+      "endTableId": "LbnR6Kq9bG7vJPuhiAqvQ",
+      "fields": [
+        {
+          "startFieldId": "dlJGntv-YmBv9jXA6d-th",
+          "endFieldId": "au0YnToIPeK3aqaWGo81T"
+        }
+      ],
+      "startFieldId": "dlJGntv-YmBv9jXA6d-th",
+      "endFieldId": "au0YnToIPeK3aqaWGo81T",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "qs_103R5VJOepfVk8SL3s",
+      "name": "fk_Pedidos_Items_Notas",
+      "startTableId": "LbnR6Kq9bG7vJPuhiAqvQ",
+      "endTableId": "WTHCGmQPIInJioaw8wjXY",
+      "fields": [
+        {
+          "startFieldId": "HELfQKoWh8G8Z9bhzsqTo",
+          "endFieldId": "V7U7mOvtQd0nESxOnIrOv"
+        },
+        {
+          "startFieldId": "au0YnToIPeK3aqaWGo81T",
+          "endFieldId": "QpjffaLlbh8SoEAst9HaP"
+        }
+      ],
+      "startFieldId": "HELfQKoWh8G8Z9bhzsqTo",
+      "endFieldId": "V7U7mOvtQd0nESxOnIrOv",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "lYJNCm6SdyxtiGl8MlSNF",
+      "name": "fk_Empleados_Cajas_Turnos",
+      "startTableId": "bES-Y42drXWQldJchUnxy",
+      "endTableId": "lUZHzewBO9hbg1hFGZPc5",
+      "fields": [
+        {
+          "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+          "endFieldId": "utrDkHXRup_B3xNZfBDPE"
+        }
+      ],
+      "startFieldId": "wO_KeQQKPKDs9U4rsL__F",
+      "endFieldId": "utrDkHXRup_B3xNZfBDPE",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "FCYvWkaYxO-Uf3dTlj6VY",
+      "name": "fk_Cajas_Turnos_Pagos",
+      "startTableId": "lUZHzewBO9hbg1hFGZPc5",
+      "endTableId": "hCrKSguq1TRGpNfqnHXQa",
+      "fields": [
+        {
+          "startFieldId": "AyBnH0k3UenlbP-CsYDn3",
+          "endFieldId": "bKC6_wM2qrfHA9GjN9TPC"
+        }
+      ],
+      "startFieldId": "AyBnH0k3UenlbP-CsYDn3",
+      "endFieldId": "bKC6_wM2qrfHA9GjN9TPC",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "egz46UaH_ezQE05Pz8e0r",
+      "name": "fk_Pedidos_Pagos",
+      "startTableId": "i54KgiFtCd7KCVSn0BZVr",
+      "endTableId": "hCrKSguq1TRGpNfqnHXQa",
+      "fields": [
+        {
+          "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+          "endFieldId": "ElqmTT49P4skPOt83GZmJ"
+        }
+      ],
+      "startFieldId": "WlclAHgHqfhJ43LKJ-dQD",
+      "endFieldId": "ElqmTT49P4skPOt83GZmJ",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "LKiuTK7ZxX_zpRGhpfbLj",
+      "name": "fk_Pagos_Detalle_Pagos",
+      "startTableId": "hCrKSguq1TRGpNfqnHXQa",
+      "endTableId": "cc7jwjjrK_D0mT4dUfcXk",
+      "fields": [
+        {
+          "startFieldId": "ztH1Oc9V53XSehLn296Bg",
+          "endFieldId": "pt91LTe-vpV6hsjh-S4MX"
+        }
+      ],
+      "startFieldId": "ztH1Oc9V53XSehLn296Bg",
+      "endFieldId": "pt91LTe-vpV6hsjh-S4MX",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "UrI2ganvxn2tK7rloICNQ",
+      "name": "fk_Metodos_Pago_Detalle_Pagos",
+      "startTableId": "gDv1tdN3dQRHV1zBylZzj",
+      "endTableId": "cc7jwjjrK_D0mT4dUfcXk",
+      "fields": [
+        {
+          "startFieldId": "ZQfT9DOAwanSgQnvTaHNN",
+          "endFieldId": "1vjVIyjDAWOjctxIaLEV9"
+        }
+      ],
+      "startFieldId": "ZQfT9DOAwanSgQnvTaHNN",
+      "endFieldId": "1vjVIyjDAWOjctxIaLEV9",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "yW0hJl4eiHwV1pbAjvIMn",
+      "name": "fk_Pagos_Facturas",
+      "startTableId": "hCrKSguq1TRGpNfqnHXQa",
+      "endTableId": "gLzfFfSTB42G9QfeLIDs_",
+      "fields": [
+        {
+          "startFieldId": "ztH1Oc9V53XSehLn296Bg",
+          "endFieldId": "l8p7a0syDAJyiyALsACrH"
+        }
+      ],
+      "startFieldId": "ztH1Oc9V53XSehLn296Bg",
+      "endFieldId": "l8p7a0syDAJyiyALsACrH",
+      "cardinality": "one_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "RuyDbSkLG9U188Y3McTUA",
+      "name": "fk_Datos_Fiscales_Facturas",
+      "startTableId": "2O8N_2K6Pps0Yu6MOXisg",
+      "endTableId": "gLzfFfSTB42G9QfeLIDs_",
+      "fields": [
+        {
+          "startFieldId": "8ZHaODyBgS4UMrtcita_T",
+          "endFieldId": "mlP1KfK4G8IuMGrfNTmQ2"
+        }
+      ],
+      "startFieldId": "8ZHaODyBgS4UMrtcita_T",
+      "endFieldId": "mlP1KfK4G8IuMGrfNTmQ2",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    }
+  ],
+  "notes": [],
+  "subjectAreas": [],
+  "views": [],
+  "database": "postgresql",
+  "types": [],
+  "enums": [],
+  "title": "Untitled Diagram"
+}
