@@ -5,7 +5,7 @@ public class Empleado
 {
     public bool Estado { get; set; } = true;
     public int UsuarioId { get; set; }
-    [ForeignKey("UsuarioId")]
     public Usuario User { get; set; }
     public ICollection<Empleado_Rol> EmpleadoRoles { get; set; } = new List<Empleado_Rol>();
+    public ICollection<CajaTurno> CajaTurnos { get; set; } = new List<CajaTurno>();
 }

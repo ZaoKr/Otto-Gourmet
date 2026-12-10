@@ -5,7 +5,6 @@ namespace Cafeteria.Api.Models;
 
 public class Categoria
 {
-    [Key]
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public string Slug {get; set;}
