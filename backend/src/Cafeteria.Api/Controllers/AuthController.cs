@@ -38,7 +38,7 @@ public class AuthController : ControladorBase
             return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres." });
         }
 
-        bool existe = await Db.Usuarios.AnyAsync(u => u.Email == email);
+        bool existe = await Db.Usuarios.AnyAsync(u => u.Correo == email);
 
         if (existe)
         {
@@ -51,7 +51,7 @@ public class AuthController : ControladorBase
         {
             Nombre = nombre,
             Apellido = "",
-            Email = email,
+            Correo = email,
             PasswordHash = ""
         };
 
@@ -73,7 +73,7 @@ public class AuthController : ControladorBase
             {
                 usuario.Id,
                 usuario.Nombre,
-                usuario.Email,
+                email = usuario.Correo,
                 rol = "cliente"
             }
         });
@@ -90,7 +90,7 @@ public class AuthController : ControladorBase
             .Include(u => u.Empleado)
                 .ThenInclude(e => e.EmpleadoRoles)
                     .ThenInclude(er => er.Rol)
-            .FirstOrDefaultAsync(u => u.Email == email);
+            .FirstOrDefaultAsync(u => u.Correo == email);
 
         if (usuario == null)
         {
@@ -124,7 +124,7 @@ public class AuthController : ControladorBase
             {
                 usuario.Id,
                 usuario.Nombre,
-                usuario.Email,
+                email = usuario.Correo,
                 rol = RolDe(usuario)
             }
         });
@@ -144,7 +144,7 @@ public class AuthController : ControladorBase
         {
             usuario.Id,
             usuario.Nombre,
-            usuario.Email,
+            email = usuario.Correo,
             rol = RolDe(usuario)
         });
     }
@@ -178,7 +178,7 @@ public class AuthController : ControladorBase
         {
             Token = Guid.NewGuid().ToString("N"),
             UsuarioId = usuario.Id,
-            FechaInicio = ahora,
+            FechaCreacion = ahora,
             FechaExpiracion = ahora.AddDays(7)
         };
     }

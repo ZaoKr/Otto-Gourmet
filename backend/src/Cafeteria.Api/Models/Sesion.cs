@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Cafeteria.Api.Models;
 
 public class Sesion
@@ -5,7 +7,8 @@ public class Sesion
     public int Id { get; set; }
     public int UsuarioId { get; set; }
     public string Token { get; set; } = "";
-    public DateTime FechaInicio { get; set; } = DateTime.Now;
+    public DateTime FechaCreacion { get; set; } = DateTime.Now;
     public DateTime FechaExpiracion { get; set; }
+    [ForeignKey("UsuarioId")]
     public Usuario Usuario { get; set; }
 }

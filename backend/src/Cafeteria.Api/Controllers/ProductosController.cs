@@ -246,7 +246,7 @@ public class ProductosController : ControladorBase
             return NotFound(new { mensaje = "No existe el producto." });
         }
 
-        bool tienePedidos = await Db.PedidoItems.AnyAsync(i => i.ProductoId == id);
+        bool tienePedidos = await Db.PedidoItems.AnyAsync(i => i.IdProducto == id);
 
         if (tienePedidos)
         {

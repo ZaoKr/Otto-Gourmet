@@ -49,12 +49,12 @@ public static class DatosIniciales
         db.UnidadesMedida.AddRange(unidad, gramo, mililitro);
 
         db.Mesas.AddRange(
-            new Mesa { NumeroMesa = 1, Capacidad = 4 },
-            new Mesa { NumeroMesa = 2, Capacidad = 4 },
-            new Mesa { NumeroMesa = 3, Capacidad = 4 },
-            new Mesa { NumeroMesa = 4, Capacidad = 6 },
-            new Mesa { NumeroMesa = 5, Capacidad = 6 },
-            new Mesa { NumeroMesa = 6, Capacidad = 2 }
+            new Mesa { Numero = 1, Capacidad = 4 },
+            new Mesa { Numero = 2, Capacidad = 4 },
+            new Mesa { Numero = 3, Capacidad = 4 },
+            new Mesa { Numero = 4, Capacidad = 6 },
+            new Mesa { Numero = 5, Capacidad = 6 },
+            new Mesa { Numero = 6, Capacidad = 2 }
         );
 
         db.SaveChanges();
@@ -65,7 +65,7 @@ public static class DatosIniciales
         {
             Nombre = "Administrador",
             Apellido = "",
-            Email = "admin@cafeteria.com"
+            Correo = "admin@cafeteria.com"
         };
         admin.PasswordHash = hasher.HashPassword(admin, "Admin123!");
 
@@ -73,7 +73,7 @@ public static class DatosIniciales
         {
             Nombre = "Cliente de prueba",
             Apellido = "",
-            Email = "cliente@cafeteria.com"
+            Correo = "cliente@cafeteria.com"
         };
         cliente.PasswordHash = hasher.HashPassword(cliente, "Cliente123!");
 
@@ -83,7 +83,7 @@ public static class DatosIniciales
         db.Empleados.Add(new Empleado
         {
             UsuarioId = admin.Id,
-            Activo = true
+            Estado = true
         });
 
         db.EmpleadosRoles.Add(new Empleado_Rol

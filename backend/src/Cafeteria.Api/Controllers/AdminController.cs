@@ -42,7 +42,7 @@ public class AdminController : ControladorBase
 
         List<PedidoItem> itemsHoy = await Db.PedidoItems
             .Include(i => i.Producto)
-            .Where(i => idsPedidosValidos.Contains(i.PedidoId))
+            .Where(i => idsPedidosValidos.Contains(i.IdPedido))
             .ToListAsync();
 
         var topProductos = itemsHoy

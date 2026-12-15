@@ -54,10 +54,10 @@ public class CafeteriaContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Nombre).HasColumnName("nombre").HasMaxLength(255).IsRequired();
             e.Property(x => x.Apellido).HasColumnName("apellido").HasMaxLength(255).IsRequired();
-            e.Property(x => x.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
+            e.Property(x => x.Correo).HasColumnName("email").HasMaxLength(255).IsRequired();
             e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(255).IsRequired();
             e.Property(x => x.GeneroId).HasColumnName("id_genero");
-            e.HasIndex(x => x.Email).IsUnique().HasDatabaseName("ux_usuarios_email");
+            e.HasIndex(x => x.Correo).IsUnique().HasDatabaseName("ux_usuarios_email");
             e.HasOne(x => x.Genero)
                 .WithMany(g => g.Usuarios)
                 .HasForeignKey(x => x.GeneroId)
@@ -70,7 +70,7 @@ public class CafeteriaContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.UsuarioId).HasColumnName("id_usuario");
             e.Property(x => x.Token).HasColumnName("token").HasMaxLength(255).IsRequired();
-            e.Property(x => x.FechaInicio).HasColumnName("fecha_inicio");
+            e.Property(x => x.FechaCreacion).HasColumnName("fecha_inicio");
             e.Property(x => x.FechaExpiracion).HasColumnName("fecha_expiracion");
             e.HasIndex(x => x.Token).IsUnique().HasDatabaseName("ux_sesiones_token");
             e.HasOne(x => x.Usuario)
@@ -109,8 +109,8 @@ public class CafeteriaContext : DbContext
             e.ToTable("Empleados");
             e.HasKey(x => x.UsuarioId);
             e.Property(x => x.UsuarioId).HasColumnName("id_usuario").ValueGeneratedNever();
-            e.Property(x => x.Activo).HasColumnName("activo").HasDefaultValue(true);
-            e.HasOne(x => x.Usuario)
+            e.Property(x => x.Estado).HasColumnName("activo").HasDefaultValue(true);
+            e.HasOne(x => x.User)
                 .WithOne(u => u.Empleado)
                 .HasForeignKey<Empleado>(x => x.UsuarioId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -188,6 +188,7 @@ public class CafeteriaContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Codigo).HasColumnName("codigo").HasMaxLength(100).IsRequired();
             e.Property(x => x.Nombre).HasColumnName("nombre").HasMaxLength(255).IsRequired();
+            e.Property(x => x.Stock).HasColumnName("stock").HasPrecision(10, 3);
             e.Property(x => x.StockMinimo).HasColumnName("stock_minimo").HasPrecision(10, 3);
             e.Property(x => x.UnidadMedidaId).HasColumnName("id_unidad_medida");
             e.Property(x => x.Estado).HasColumnName("estado").HasDefaultValue(true);
@@ -205,13 +206,13 @@ public class CafeteriaContext : DbContext
             e.HasKey(x => new { x.ProductoId, x.InsumoId });
             e.Property(x => x.ProductoId).HasColumnName("id_producto");
             e.Property(x => x.InsumoId).HasColumnName("id_insumo");
-            e.Property(x => x.CantidadRequerida).HasColumnName("cantidad_requerida").HasPrecision(10, 3);
+            e.Property(x => x.Cantidad).HasColumnName("cantidad_requerida").HasPrecision(10, 3);
             e.HasOne(x => x.Producto)
                 .WithMany(p => p.RecetaIngredientes)
                 .HasForeignKey(x => x.ProductoId)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Insumo)
-                .WithMany(i => i.RecetaIngredientes)
+                .WithMany(i => i.Receta_Ingredientes)
                 .HasForeignKey(x => x.InsumoId)
                 .OnDelete(DeleteBehavior.NoAction);
         });
@@ -225,7 +226,7 @@ public class CafeteriaContext : DbContext
             e.Property(x => x.TipoMovimiento).HasColumnName("tipo_movimiento").HasMaxLength(50).IsRequired();
             e.Property(x => x.Cantidad).HasColumnName("cantidad").HasPrecision(10, 3);
             e.Property(x => x.Fecha).HasColumnName("fecha");
-            e.Property(x => x.Motivo).HasColumnName("motivo").HasMaxLength(255);
+            e.Property(x => x.Descripcion).HasColumnName("motivo").HasMaxLength(255);
             e.HasOne(x => x.Insumo)
                 .WithMany(i => i.MovimientosInventario)
                 .HasForeignKey(x => x.InsumoId)
@@ -240,10 +241,10 @@ public class CafeteriaContext : DbContext
         {
             e.ToTable("Mesas");
             e.HasKey(x => x.Id);
-            e.Property(x => x.NumeroMesa).HasColumnName("numero_mesa");
+            e.Property(x => x.Numero).HasColumnName("numero_mesa");
             e.Property(x => x.Capacidad).HasColumnName("capacidad");
             e.Property(x => x.Estado).HasColumnName("estado").HasDefaultValue(true);
-            e.HasIndex(x => x.NumeroMesa).IsUnique().HasDatabaseName("ux_mesas_numero");
+            e.HasIndex(x => x.Numero).IsUnique().HasDatabaseName("ux_mesas_numero");
         });
 
         modelBuilder.Entity<Reserva>(e =>
@@ -252,7 +253,7 @@ public class CafeteriaContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.ClienteId).HasColumnName("id_cliente");
             e.Property(x => x.MesaId).HasColumnName("id_mesa");
-            e.Property(x => x.FechaHoraReserva).HasColumnName("fecha_hora_reserva");
+            e.Property(x => x.FechaHora).HasColumnName("fecha_hora_reserva");
             e.Property(x => x.CantidadPersonas).HasColumnName("cantidad_personas");
             e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(50).IsRequired();
             e.HasOne(x => x.Cliente)
@@ -278,42 +279,45 @@ public class CafeteriaContext : DbContext
         {
             e.ToTable("Pedidos");
             e.HasKey(x => x.Id);
-            e.Property(x => x.EstadoId).HasColumnName("id_estado");
+            e.Property(x => x.IdEstado).HasColumnName("id_estado");
             e.Property(x => x.NotasGenerales).HasColumnName("notas_generales").HasMaxLength(255);
             e.Property(x => x.FechaCreacion).HasColumnName("fecha_create");
-            e.Property(x => x.MeseroId).HasColumnName("id_mesero");
-            e.Property(x => x.ClienteId).HasColumnName("id_cliente");
+            e.Property(x => x.IdMesero).HasColumnName("id_mesero");
+            e.Property(x => x.IdCliente).HasColumnName("id_cliente");
             e.Property(x => x.Total).HasColumnName("total").HasPrecision(10, 2).HasDefaultValue(0m);
             e.Property(x => x.MetodoPago).HasColumnName("metodo_pago").HasMaxLength(50).IsRequired();
             e.HasOne(x => x.Estado)
                 .WithMany(es => es.Pedidos)
-                .HasForeignKey(x => x.EstadoId)
+                .HasForeignKey(x => x.IdEstado)
                 .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(x => x.Mesero)
-                .WithMany(em => em.Pedidos)
-                .HasForeignKey(x => x.MeseroId)
+                .WithMany()
+                .HasForeignKey(x => x.IdMesero)
                 .OnDelete(DeleteBehavior.NoAction);
             e.HasOne(x => x.Cliente)
                 .WithMany(c => c.Pedidos)
-                .HasForeignKey(x => x.ClienteId)
+                .HasForeignKey(x => x.IdCliente)
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<PedidoItem>(e =>
         {
             e.ToTable("Pedidos_Items");
-            e.HasKey(x => new { x.PedidoId, x.ProductoId });
-            e.Property(x => x.PedidoId).HasColumnName("id_pedido");
-            e.Property(x => x.ProductoId).HasColumnName("id_producto");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.IdPedido).HasColumnName("id_pedido");
+            e.Property(x => x.IdProducto).HasColumnName("id_producto");
             e.Property(x => x.Cantidad).HasColumnName("cantidad");
             e.Property(x => x.PrecioUnitario).HasColumnName("precio_uni").HasPrecision(10, 2);
+            e.HasIndex(x => new { x.IdPedido, x.IdProducto })
+                .IsUnique()
+                .HasDatabaseName("ux_pedidos_items_pedido_producto");
             e.HasOne(x => x.Pedido)
                 .WithMany(p => p.Items)
-                .HasForeignKey(x => x.PedidoId)
+                .HasForeignKey(x => x.IdPedido)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Producto)
                 .WithMany(pr => pr.PedidoItems)
-                .HasForeignKey(x => x.ProductoId)
+                .HasForeignKey(x => x.IdProducto)
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
@@ -321,21 +325,23 @@ public class CafeteriaContext : DbContext
         {
             e.ToTable("Pedidos_Items_Notas");
             e.HasKey(x => x.Id);
-            e.Property(x => x.PedidoId).HasColumnName("id_pedido");
-            e.Property(x => x.ProductoId).HasColumnName("id_producto");
+            e.Property(x => x.PedidoItemId).HasColumnName("id_pedido_item");
             e.Property(x => x.Nota).HasColumnName("nota").HasMaxLength(255).IsRequired();
             e.HasOne(x => x.PedidoItem)
                 .WithMany(i => i.Notas)
-                .HasForeignKey(x => new { x.PedidoId, x.ProductoId })
+                .HasForeignKey(x => x.PedidoItemId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<PedidoMesa>(e =>
         {
             e.ToTable("Pedidos_Mesas");
-            e.HasKey(x => new { x.PedidoId, x.MesaId });
+            e.HasKey(x => x.Id);
             e.Property(x => x.PedidoId).HasColumnName("id_pedido");
             e.Property(x => x.MesaId).HasColumnName("id_mesa");
+            e.HasIndex(x => new { x.PedidoId, x.MesaId })
+                .IsUnique()
+                .HasDatabaseName("ux_pedidos_mesas_pedido_mesa");
             e.HasOne(x => x.Pedido)
                 .WithMany(p => p.PedidoMesas)
                 .HasForeignKey(x => x.PedidoId)
@@ -353,9 +359,9 @@ public class CafeteriaContext : DbContext
             e.Property(x => x.EmpleadoId).HasColumnName("id_empleado");
             e.Property(x => x.FechaApertura).HasColumnName("fecha_apertura");
             e.Property(x => x.FechaCierre).HasColumnName("fecha_cierre");
-            e.Property(x => x.MontoInicial).HasColumnName("monto_inicial").HasPrecision(10, 2);
-            e.Property(x => x.MontoFinalDeclarado).HasColumnName("monto_final_declarado").HasPrecision(10, 2);
-            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(50).IsRequired();
+            e.Property(x => x.MontoApertura).HasColumnName("monto_inicial").HasPrecision(10, 2);
+            e.Property(x => x.MontoCierre).HasColumnName("monto_final_declarado").HasPrecision(10, 2);
+            e.Property(x => x.Estado).HasColumnName("estado");
             e.HasOne(x => x.Empleado)
                 .WithMany(em => em.CajaTurnos)
                 .HasForeignKey(x => x.EmpleadoId)
@@ -374,7 +380,7 @@ public class CafeteriaContext : DbContext
                 .WithMany(p => p.Pagos)
                 .HasForeignKey(x => x.PedidoId)
                 .OnDelete(DeleteBehavior.NoAction);
-            e.HasOne(x => x.CajaTurno)
+            e.HasOne(x => x.TurnoCaja)
                 .WithMany(c => c.Pagos)
                 .HasForeignKey(x => x.TurnoCajaId)
                 .OnDelete(DeleteBehavior.NoAction);
@@ -383,11 +389,14 @@ public class CafeteriaContext : DbContext
         modelBuilder.Entity<DetallePago>(e =>
         {
             e.ToTable("Detalle_Pagos");
-            e.HasKey(x => new { x.PagoId, x.MetodoPagoId });
+            e.HasKey(x => x.Id);
             e.Property(x => x.PagoId).HasColumnName("id_pago");
             e.Property(x => x.MetodoPagoId).HasColumnName("id_metodo_pago");
             e.Property(x => x.Monto).HasColumnName("monto").HasPrecision(10, 2);
             e.Property(x => x.Referencia).HasColumnName("referencia").HasMaxLength(255);
+            e.HasIndex(x => new { x.PagoId, x.MetodoPagoId })
+                .IsUnique()
+                .HasDatabaseName("ux_detalle_pagos_pago_metodo");
             e.HasOne(x => x.Pago)
                 .WithMany(p => p.DetallePagos)
                 .HasForeignKey(x => x.PagoId)
@@ -414,9 +423,9 @@ public class CafeteriaContext : DbContext
             e.Property(x => x.PagoId).HasColumnName("id_pago");
             e.Property(x => x.DatoFiscalId).HasColumnName("id_datos_fiscales");
             e.Property(x => x.NumeroFactura).HasColumnName("numero_factura").HasMaxLength(100).IsRequired();
-            e.Property(x => x.CodigoAutorizacion).HasColumnName("codigo_autorizacion").HasMaxLength(255).IsRequired();
+            e.Property(x => x.CodigoControl).HasColumnName("codigo_autorizacion").HasMaxLength(255).IsRequired();
             e.Property(x => x.FechaEmision).HasColumnName("fecha_emision");
-            e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(50).IsRequired();
+            e.Property(x => x.Estado).HasColumnName("estado");
             e.HasIndex(x => x.PagoId).IsUnique().HasDatabaseName("ux_facturas_pago");
             e.HasIndex(x => x.NumeroFactura).IsUnique().HasDatabaseName("ux_facturas_numero");
             e.HasOne(x => x.Pago)

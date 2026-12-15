@@ -50,7 +50,7 @@ public class PedidosController : ControladorBase
 
         if (!EsAdmin(usuario))
         {
-            consulta = consulta.Where(p => p.ClienteId == usuario.Id);
+            consulta = consulta.Where(p => p.IdCliente == usuario.Id);
         }
 
         if (!string.IsNullOrWhiteSpace(estado))
@@ -82,7 +82,7 @@ public class PedidosController : ControladorBase
             return NotFound(new { mensaje = "No existe el pedido." });
         }
 
-        if (!EsAdmin(usuario) && pedido.ClienteId != usuario.Id)
+        if (!EsAdmin(usuario) && pedido.IdCliente != usuario.Id)
         {
             return StatusCode(403, new { mensaje = "No puedes ver el pedido de otra persona." });
         }
@@ -154,12 +154,12 @@ public class PedidosController : ControladorBase
 
         Pedido pedido = new Pedido
         {
-            EstadoId = estadoPendiente.Id,
+            IdEstado = estadoPendiente.Id,
             Estado = estadoPendiente,
             NotasGenerales = notas,
             FechaCreacion = Reloj.Ahora(),
-            ClienteId = usuario.Id,
-            MeseroId = null,
+            IdCliente = usuario.Id,
+            IdMesero = null,
             Total = 0,
             MetodoPago = metodoPago
         };
@@ -167,13 +167,13 @@ public class PedidosController : ControladorBase
         if (tipo == "Mesa")
         {
             int numeroMesa = request.NumeroMesa.Value;
-            Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.NumeroMesa == numeroMesa);
+            Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
 
             if (mesa == null)
             {
                 mesa = new Mesa
                 {
-                    NumeroMesa = numeroMesa,
+                    Numero = numeroMesa,
                     Capacidad = 4,
                     Estado = true
                 };
@@ -184,7 +184,6 @@ public class PedidosController : ControladorBase
         }
 
         HashSet<int> productosAgregados = new HashSet<int>();
-        List<(int ProductoId, string Nota)> notasItems = new List<(int, string)>();
 
         foreach (PedidoItemRequest item in request.Items)
         {
@@ -223,40 +222,25 @@ public class PedidosController : ControladorBase
 
             PedidoItem linea = new PedidoItem
             {
-                ProductoId = producto.Id,
+                IdProducto = producto.Id,
                 Producto = producto,
                 Cantidad = item.Cantidad,
                 PrecioUnitario = producto.Precio
             };
 
-            pedido.Items.Add(linea);
-            pedido.Total = pedido.Total + (producto.Precio * item.Cantidad);
-
             if (notasItem.Length > 0)
             {
-                notasItems.Add((producto.Id, notasItem));
+                linea.Notas.Add(new PedidoItemNota { Nota = notasItem });
             }
+
+            pedido.Items.Add(linea);
+            pedido.Total = pedido.Total + (producto.Precio * item.Cantidad);
         }
 
         pedido.Total = Math.Round(pedido.Total, 2);
 
         Db.Pedidos.Add(pedido);
         await Db.SaveChangesAsync();
-
-        if (notasItems.Count > 0)
-        {
-            foreach ((int productoId, string nota) in notasItems)
-            {
-                Db.PedidosItemsNotas.Add(new PedidoItemNota
-                {
-                    PedidoId = pedido.Id,
-                    ProductoId = productoId,
-                    Nota = nota
-                });
-            }
-
-            await Db.SaveChangesAsync();
-        }
 
         await transaccion.CommitAsync();
 
@@ -298,7 +282,7 @@ public class PedidosController : ControladorBase
 
         if (!EsAdmin(usuario))
         {
-            if (pedido.ClienteId != usuario.Id)
+            if (pedido.IdCliente != usuario.Id)
             {
                 return StatusCode(403, new { mensaje = "No puedes cambiar el pedido de otra persona." });
             }
@@ -338,7 +322,7 @@ public class PedidosController : ControladorBase
             return BadRequest(new { mensaje = "Ese estado no está configurado en la base de datos." });
         }
 
-        pedido.EstadoId = estadoNuevo.Id;
+        pedido.IdEstado = estadoNuevo.Id;
         pedido.Estado = estadoNuevo;
         await Db.SaveChangesAsync();
 
@@ -366,12 +350,12 @@ public class PedidosController : ControladorBase
         Usuario clienteUsuario = pedido.Cliente?.Usuario;
 
         var items = pedido.Items
-            .OrderBy(i => i.ProductoId)
+            .OrderBy(i => i.IdProducto)
             .Select(i => new
             {
-                id = i.ProductoId,
-                pedidoId = i.PedidoId,
-                productoId = i.ProductoId,
+                id = i.IdProducto,
+                pedidoId = i.IdPedido,
+                productoId = i.IdProducto,
                 producto = new
                 {
                     i.Producto.Id,
@@ -392,18 +376,18 @@ public class PedidosController : ControladorBase
         return new
         {
             pedido.Id,
-            usuarioId = pedido.ClienteId ?? 0,
+            usuarioId = pedido.IdCliente ?? 0,
             usuario = clienteUsuario == null
                 ? null
                 : new
                 {
                     clienteUsuario.Id,
                     clienteUsuario.Nombre,
-                    clienteUsuario.Email,
+                    email = clienteUsuario.Correo,
                     rol = "cliente"
                 },
             tipo = mesa == null ? "ParaLlevar" : "Mesa",
-            numeroMesa = mesa?.NumeroMesa,
+            numeroMesa = mesa?.Numero,
             pedido.MetodoPago,
             estado = pedido.Estado?.Nombre ?? "",
             pedido.Total,
