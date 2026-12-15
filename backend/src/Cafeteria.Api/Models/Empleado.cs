@@ -3,6 +3,7 @@ using Cafeteria.Api.Models;
 namespace Cafeteria.Api.Models;
 public class Empleado
 {
+    [Key]
     public bool Estado { get; set; } = true;
     public int UsuarioId { get; set; }
     public Usuario User { get; set; }
