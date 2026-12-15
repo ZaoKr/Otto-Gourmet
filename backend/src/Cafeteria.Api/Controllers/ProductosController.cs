@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using Cafeteria.Api.Data;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -39,8 +42,24 @@ public class ProductosController : ControladorBase
             consulta = consulta.Where(p => p.Disponible);
         }
 
-        List<Producto> productos = await consulta
+        var productos = await consulta
             .OrderBy(p => p.Nombre)
+            .Select(p => new
+            {
+                p.Id,
+                p.Codigo,
+                p.Nombre,
+                p.Descripcion,
+                p.Precio,
+                p.ImgUrl,
+                p.Disponible,
+                p.CategoriaId,
+                categoria = new
+                {
+                    p.Categoria.Id,
+                    p.Categoria.Nombre
+                }
+            })
             .ToListAsync();
 
         return Ok(productos);
@@ -58,7 +77,7 @@ public class ProductosController : ControladorBase
             return NotFound(new { mensaje = "No existe el producto." });
         }
 
-        return Ok(producto);
+        return Ok(Respuesta(producto));
     }
 
     [HttpPost]
@@ -71,7 +90,7 @@ public class ProductosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -80,7 +99,7 @@ public class ProductosController : ControladorBase
         string descripcion = (request.Descripcion ?? "").Trim();
         string imgUrl = (request.ImgUrl ?? "").Trim();
 
-        if(string.IsNullOrWhiteSpace(imgUrl))
+        if (string.IsNullOrWhiteSpace(imgUrl))
         {
             return BadRequest(new { mensaje = "La URL de la imagen no puede estar vacía." });
         }
@@ -95,7 +114,6 @@ public class ProductosController : ControladorBase
             return BadRequest(new { mensaje = "El precio no puede ser negativo." });
         }
 
-        
         Categoria categoria = await Db.Categorias.FindAsync(request.CategoriaId);
 
         if (categoria == null)
@@ -105,19 +123,19 @@ public class ProductosController : ControladorBase
 
         Producto producto = new Producto
         {
+            Codigo = await GenerarCodigoUnico(nombre),
             Nombre = nombre,
             Descripcion = descripcion,
             Precio = request.Precio,
             Disponible = request.Disponible,
-            CategoriaId = categoria.Id,
-            Categoria = categoria,
-            ImgUrl = imgUrl
+            CategoriaId = categoria.Id
         };
+        producto.ImgUrl = imgUrl;
 
         Db.Productos.Add(producto);
         await Db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Obtener), new { id = producto.Id }, producto);
+        return CreatedAtAction(nameof(Obtener), new { id = producto.Id }, Respuesta(producto, categoria));
     }
 
     [HttpPut("{id}")]
@@ -130,7 +148,7 @@ public class ProductosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -169,12 +187,11 @@ public class ProductosController : ControladorBase
         producto.Precio = request.Precio;
         producto.Disponible = request.Disponible;
         producto.CategoriaId = categoria.Id;
-        producto.Categoria = categoria;
-        producto.ImgUrl = request.ImgUrl;
+        producto.ImgUrl = (request.ImgUrl ?? "").Trim();
 
         await Db.SaveChangesAsync();
 
-        return Ok(producto);
+        return Ok(Respuesta(producto, categoria));
     }
 
     [HttpPatch("{id}/disponibilidad")]
@@ -187,7 +204,7 @@ public class ProductosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -204,7 +221,7 @@ public class ProductosController : ControladorBase
         producto.Disponible = request.Disponible;
         await Db.SaveChangesAsync();
 
-        return Ok(producto);
+        return Ok(Respuesta(producto));
     }
 
     [HttpDelete("{id}")]
@@ -217,7 +234,7 @@ public class ProductosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -244,6 +261,68 @@ public class ProductosController : ControladorBase
         await Db.SaveChangesAsync();
 
         return Ok(new { mensaje = "Producto eliminado." });
+    }
+
+    private static object Respuesta(Producto producto, Categoria categoria = null)
+    {
+        Categoria datosCategoria = categoria ?? producto.Categoria;
+
+        return new
+        {
+            producto.Id,
+            producto.Codigo,
+            producto.Nombre,
+            producto.Descripcion,
+            producto.Precio,
+            producto.ImgUrl,
+            producto.Disponible,
+            producto.CategoriaId,
+            categoria = datosCategoria == null
+                ? null
+                : new
+                {
+                    datosCategoria.Id,
+                    datosCategoria.Nombre
+                }
+        };
+    }
+
+    private async Task<string> GenerarCodigoUnico(string nombre)
+    {
+        string baseCodigo = Slugify(nombre).ToUpperInvariant();
+        string candidato = baseCodigo;
+        int sufijo = 2;
+
+        while (await Db.Productos.AnyAsync(p => p.Codigo == candidato))
+        {
+            candidato = baseCodigo + "-" + sufijo;
+            sufijo++;
+        }
+
+        return candidato;
+    }
+
+    private static string Slugify(string texto)
+    {
+        string normalizado = texto.Normalize(NormalizationForm.FormD);
+        StringBuilder sinTildes = new StringBuilder();
+
+        foreach (char c in normalizado)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                sinTildes.Append(c);
+            }
+        }
+
+        string limpio = Regex.Replace(sinTildes.ToString().ToUpperInvariant(), "[^A-Z0-9]+", "-").Trim('-');
+
+        if (limpio.Length == 0)
+        {
+            return "PRODUCTO";
+        }
+
+        return limpio.Length > 240 ? limpio.Substring(0, 240) : limpio;
     }
 }
 

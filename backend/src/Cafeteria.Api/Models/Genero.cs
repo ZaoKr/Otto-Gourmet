@@ -1,4 +1,5 @@
 namespace Cafeteria.Api.Models;
+
 public class Genero
 {
     public int Id { get; set; }

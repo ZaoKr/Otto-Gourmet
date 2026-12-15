@@ -28,9 +28,25 @@ public abstract class ControladorBase : ControllerBase
 
         Sesion sesion = Db.Sesiones
             .Include(s => s.Usuario)
-            .FirstOrDefault(s => s.Token == token && s.ExpiraEn > Reloj.Ahora());
+                .ThenInclude(u => u.Cliente)
+            .Include(s => s.Usuario)
+                .ThenInclude(u => u.Empleado)
+                    .ThenInclude(e => e.EmpleadoRoles)
+                        .ThenInclude(er => er.Rol)
+            .FirstOrDefault(s => s.Token == token && s.FechaExpiracion > Reloj.Ahora());
 
         return sesion?.Usuario;
+    }
+
+    protected static bool EsAdmin(Usuario usuario)
+    {
+        return usuario?.Empleado?.EmpleadoRoles
+            .Any(er => er.Rol != null && er.Rol.Nombre == "admin" && er.Rol.Estado) ?? false;
+    }
+
+    protected static string RolDe(Usuario usuario)
+    {
+        return EsAdmin(usuario) ? "admin" : "cliente";
     }
 
     protected IActionResult ErrorNoAutorizado()

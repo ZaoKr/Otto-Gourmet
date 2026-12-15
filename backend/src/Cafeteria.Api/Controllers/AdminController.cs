@@ -22,7 +22,7 @@ public class AdminController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -31,11 +31,12 @@ public class AdminController : ControladorBase
         DateTime manana = hoy.AddDays(1);
 
         List<Pedido> pedidosHoy = await Db.Pedidos
-            .Where(p => p.CreadoEn >= hoy && p.CreadoEn < manana)
+            .Include(p => p.Estado)
+            .Where(p => p.FechaCreacion >= hoy && p.FechaCreacion < manana)
             .ToListAsync();
 
         List<int> idsPedidosValidos = pedidosHoy
-            .Where(p => p.Estado != "Cancelado")
+            .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
             .Select(p => p.Id)
             .ToList();
 
@@ -55,14 +56,14 @@ public class AdminController : ControladorBase
             .Take(5)
             .ToList();
 
-        int pendientes = await Db.Pedidos.CountAsync(p => p.Estado == "Pendiente");
-        int enPreparacion = await Db.Pedidos.CountAsync(p => p.Estado == "EnPreparacion");
-        int listos = await Db.Pedidos.CountAsync(p => p.Estado == "Listo");
-        int clientes = await Db.Usuarios.CountAsync(u => u.Rol == "cliente");
+        int pendientes = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "Pendiente");
+        int enPreparacion = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "EnPreparacion");
+        int listos = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "Listo");
+        int clientes = await Db.Clientes.CountAsync();
         int productos = await Db.Productos.CountAsync();
 
         decimal ventasHoy = pedidosHoy
-            .Where(p => p.Estado != "Cancelado")
+            .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
             .Sum(p => p.Total);
 
         return Ok(new

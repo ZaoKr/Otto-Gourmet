@@ -100,13 +100,6 @@ using (IServiceScope scope = app.Services.CreateScope())
 {
     CafeteriaContext db = scope.ServiceProvider.GetRequiredService<CafeteriaContext>();
     db.Database.EnsureCreated();
-
-    if (usaPostgres)
-    {
-        string baseIncluida = Path.Combine(app.Environment.ContentRootPath, "cafeteria.db");
-        ImportadorSqlite.Importar(db, baseIncluida);
-    }
-
     DatosIniciales.Cargar(db);
 }
 

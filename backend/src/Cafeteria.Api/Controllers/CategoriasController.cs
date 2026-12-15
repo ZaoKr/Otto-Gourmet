@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using Cafeteria.Api.Data;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +41,7 @@ public class CategoriasController : ControladorBase
             return NotFound(new { mensaje = "No existe la categoría." });
         }
 
-        return Ok(categoria);
+        return Ok(Respuesta(categoria));
     }
 
     [HttpPost]
@@ -51,7 +54,7 @@ public class CategoriasController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -71,12 +74,18 @@ public class CategoriasController : ControladorBase
             return Conflict(new { mensaje = "Ya existe una categoría con ese nombre." });
         }
 
-        Categoria categoria = new Categoria { Nombre = nombre };
+        Categoria categoria = new Categoria
+        {
+            Nombre = nombre,
+            Slug = await GenerarSlugUnico(nombre, 0),
+            Descripcion = "",
+            Estado = true
+        };
 
         Db.Categorias.Add(categoria);
         await Db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Obtener), new { id = categoria.Id }, categoria);
+        return CreatedAtAction(nameof(Obtener), new { id = categoria.Id }, Respuesta(categoria));
     }
 
     [HttpPut("{id}")]
@@ -89,7 +98,7 @@ public class CategoriasController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -117,9 +126,10 @@ public class CategoriasController : ControladorBase
         }
 
         categoria.Nombre = nombre;
+        categoria.Slug = await GenerarSlugUnico(nombre, id);
         await Db.SaveChangesAsync();
 
-        return Ok(categoria);
+        return Ok(Respuesta(categoria));
     }
 
     [HttpDelete("{id}")]
@@ -132,7 +142,7 @@ public class CategoriasController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -158,6 +168,51 @@ public class CategoriasController : ControladorBase
         await Db.SaveChangesAsync();
 
         return Ok(new { mensaje = "Categoría eliminada." });
+    }
+
+    private static object Respuesta(Categoria categoria)
+    {
+        return new
+        {
+            categoria.Id,
+            categoria.Nombre,
+            categoria.Slug,
+            categoria.Descripcion,
+            categoria.Estado
+        };
+    }
+
+    private async Task<string> GenerarSlugUnico(string nombre, int excluirId)
+    {
+        string baseSlug = Slugify(nombre);
+        string candidato = baseSlug;
+        int sufijo = 2;
+
+        while (await Db.Categorias.AnyAsync(c => c.Id != excluirId && c.Slug == candidato))
+        {
+            candidato = baseSlug + "-" + sufijo;
+            sufijo++;
+        }
+
+        return candidato;
+    }
+
+    private static string Slugify(string texto)
+    {
+        string normalizado = texto.Normalize(NormalizationForm.FormD);
+        StringBuilder sinTildes = new StringBuilder();
+
+        foreach (char c in normalizado)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                sinTildes.Append(c);
+            }
+        }
+
+        string limpio = Regex.Replace(sinTildes.ToString().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+
+        return limpio.Length > 0 ? limpio : "categoria";
     }
 }
 

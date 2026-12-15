@@ -45,11 +45,14 @@ public class AuthController : ControladorBase
             return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
         }
 
+        DateTime ahora = Reloj.Ahora();
+
         Usuario usuario = new Usuario
         {
             Nombre = nombre,
+            Apellido = "",
             Email = email,
-            Rol = "cliente"
+            PasswordHash = ""
         };
 
         usuario.PasswordHash = hasher.HashPassword(usuario, password);
@@ -57,7 +60,9 @@ public class AuthController : ControladorBase
         Db.Usuarios.Add(usuario);
         await Db.SaveChangesAsync();
 
-        Sesion sesion = CrearSesion(usuario);
+        Db.Clientes.Add(new Cliente { UsuarioId = usuario.Id });
+
+        Sesion sesion = CrearSesion(usuario, ahora);
         Db.Sesiones.Add(sesion);
         await Db.SaveChangesAsync();
 
@@ -69,7 +74,7 @@ public class AuthController : ControladorBase
                 usuario.Id,
                 usuario.Nombre,
                 usuario.Email,
-                usuario.Rol
+                rol = "cliente"
             }
         });
     }
@@ -80,7 +85,12 @@ public class AuthController : ControladorBase
         string email = (request.Email ?? "").Trim().ToLower();
         string password = request.Password ?? "";
 
-        Usuario usuario = await Db.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
+        Usuario usuario = await Db.Usuarios
+            .Include(u => u.Cliente)
+            .Include(u => u.Empleado)
+                .ThenInclude(e => e.EmpleadoRoles)
+                    .ThenInclude(er => er.Rol)
+            .FirstOrDefaultAsync(u => u.Email == email);
 
         if (usuario == null)
         {
@@ -95,13 +105,15 @@ public class AuthController : ControladorBase
             return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
         }
 
+        DateTime ahora = Reloj.Ahora();
+
         List<Sesion> vencidas = await Db.Sesiones
-            .Where(s => s.ExpiraEn <= Reloj.Ahora())
+            .Where(s => s.FechaExpiracion <= ahora)
             .ToListAsync();
 
         Db.Sesiones.RemoveRange(vencidas);
 
-        Sesion sesion = CrearSesion(usuario);
+        Sesion sesion = CrearSesion(usuario, ahora);
         Db.Sesiones.Add(sesion);
         await Db.SaveChangesAsync();
 
@@ -113,7 +125,7 @@ public class AuthController : ControladorBase
                 usuario.Id,
                 usuario.Nombre,
                 usuario.Email,
-                usuario.Rol
+                rol = RolDe(usuario)
             }
         });
     }
@@ -133,7 +145,7 @@ public class AuthController : ControladorBase
             usuario.Id,
             usuario.Nombre,
             usuario.Email,
-            usuario.Rol
+            rol = RolDe(usuario)
         });
     }
 
@@ -160,13 +172,14 @@ public class AuthController : ControladorBase
         return Ok(new { mensaje = "Sesión cerrada." });
     }
 
-    private static Sesion CrearSesion(Usuario usuario)
+    private static Sesion CrearSesion(Usuario usuario, DateTime ahora)
     {
         return new Sesion
         {
             Token = Guid.NewGuid().ToString("N"),
             UsuarioId = usuario.Id,
-            ExpiraEn = Reloj.Ahora().AddDays(7)
+            FechaInicio = ahora,
+            FechaExpiracion = ahora.AddDays(7)
         };
     }
 }
