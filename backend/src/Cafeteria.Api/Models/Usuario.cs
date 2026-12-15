@@ -9,6 +9,7 @@ public class Usuario
     public string Apellido { get; set; } = "";
     public string Correo { get; set; } = "";
     public int GeneroId { get; set; }
+    public Genero Genero { get; set; }
     public Cliente? Cliente { get; set; }
     public Empleado? Empleado { get; set; }
 

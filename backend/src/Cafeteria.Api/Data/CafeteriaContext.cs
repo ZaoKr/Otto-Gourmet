@@ -32,7 +32,7 @@ public class CafeteriaContext : DbContext
         }
 
         modelBuilder.Entity<Usuario>()
-            .HasIndex(u => u.Email)
+            .HasIndex(u => u.Correo)
             .IsUnique();
 
         modelBuilder.Entity<Sesion>()
