@@ -4,6 +4,8 @@
 # y pégalo en la variable que corresponda.
 @tokenAdmin = PEGAR_TOKEN_DEL_ADMIN
 @tokenCliente = PEGAR_TOKEN_DEL_CLIENTE
+@tokenMesero = PEGAR_TOKEN_DEL_MESERO
+@tokenCajero = PEGAR_TOKEN_DEL_CAJERO
 
 ### Comprobar que la API funciona
 GET {{host}}/api/estado
@@ -26,6 +28,24 @@ Content-Type: application/json
   "password": "Cliente123!"
 }
 
+### Iniciar sesión como mesero
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "mesero@cafeteria.com",
+  "password": "Mesero123!"
+}
+
+### Iniciar sesión como cajero
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cajero@cafeteria.com",
+  "password": "Cajero123!"
+}
+
 ### Ver el usuario actual
 GET {{host}}/api/auth/yo
 Authorization: Bearer {{tokenCliente}}
@@ -39,14 +59,17 @@ GET {{host}}/api/productos?soloDisponibles=true
 ### Buscar productos
 GET {{host}}/api/productos?buscar=café
 
-### Crear un pedido
+### Ver la receta de un producto
+GET {{host}}/api/productos/1/receta
+
+### Crear un pedido (cliente)
 POST {{host}}/api/pedidos
 Content-Type: application/json
 Authorization: Bearer {{tokenCliente}}
 
 {
   "tipo": "Mesa",
-  "numeroMesa": 4,
+  "numeroMesa": 1,
   "metodoPago": "Efectivo",
   "notas": "Sin azúcar",
   "items": [
@@ -56,18 +79,22 @@ Authorization: Bearer {{tokenCliente}}
       "notas": ""
     },
     {
-      "productoId": 10,
+      "productoId": 13,
       "cantidad": 1,
       "notas": "Para calentar"
     }
   ]
 }
 
-### Ver mis pedidos
+### Ver mis pedidos (cliente)
 GET {{host}}/api/pedidos
 Authorization: Bearer {{tokenCliente}}
 
-### Cancelar un pedido pendiente
+### Ver todos los pedidos (admin o mesero)
+GET {{host}}/api/pedidos
+Authorization: Bearer {{tokenAdmin}}
+
+### Cancelar un pedido pendiente (cliente)
 PATCH {{host}}/api/pedidos/1/estado
 Content-Type: application/json
 Authorization: Bearer {{tokenCliente}}
@@ -76,18 +103,26 @@ Authorization: Bearer {{tokenCliente}}
   "estado": "Cancelado"
 }
 
-### Ver todos los pedidos (admin)
-GET {{host}}/api/pedidos
-Authorization: Bearer {{tokenAdmin}}
-
-### Cambiar el estado de un pedido (admin)
+### Cambiar el estado de un pedido (admin o mesero)
 PATCH {{host}}/api/pedidos/1/estado
 Content-Type: application/json
-Authorization: Bearer {{tokenAdmin}}
+Authorization: Bearer {{tokenMesero}}
 
 {
   "estado": "EnPreparacion"
 }
+
+### Asignar o quitar la mesa de un pedido (admin o mesero)
+PATCH {{host}}/api/pedidos/1/mesa
+Content-Type: application/json
+Authorization: Bearer {{tokenMesero}}
+
+{
+  "numeroMesa": 2
+}
+
+### Listar estados de pedido
+GET {{host}}/api/pedidos/estados
 
 ### Ver el resumen del día (admin)
 GET {{host}}/api/admin/resumen
@@ -111,6 +146,191 @@ Authorization: Bearer {{tokenAdmin}}
   "nombre": "Tarta de limón",
   "descripcion": "Tarta casera con limón.",
   "precio": 10.50,
+  "imgUrl": "https://example.com/tarta-limon.jpg",
   "categoriaId": 3,
   "disponible": true
 }
+
+### Reemplazar la receta de un producto (admin)
+PUT {{host}}/api/productos/1/receta
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+[
+  {
+    "insumoId": 1,
+    "cantidadRequerida": 15
+  },
+  {
+    "insumoId": 6,
+    "cantidadRequerida": 200
+  }
+]
+
+### Listar mesas
+GET {{host}}/api/mesas
+
+### Crear una mesa (admin)
+POST {{host}}/api/mesas
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "numeroMesa": 11,
+  "capacidad": 4,
+  "estado": true
+}
+
+### Crear una reserva (cliente)
+POST {{host}}/api/reservas
+Content-Type: application/json
+Authorization: Bearer {{tokenCliente}}
+
+{
+  "mesaId": 3,
+  "fechaHora": "2026-12-20T19:00:00",
+  "cantidadPersonas": 2
+}
+
+### Listar reservas (admin o mesero)
+GET {{host}}/api/reservas?fecha=2026-12-20
+Authorization: Bearer {{tokenMesero}}
+
+### Confirmar una reserva (admin o mesero)
+PATCH {{host}}/api/reservas/1/estado
+Content-Type: application/json
+Authorization: Bearer {{tokenMesero}}
+
+{
+  "estado": "Confirmada"
+}
+
+### Listar insumos (admin o empleado)
+GET {{host}}/api/insumos
+Authorization: Bearer {{tokenAdmin}}
+
+### Listar unidades de medida (admin o empleado)
+GET {{host}}/api/insumos/unidades
+Authorization: Bearer {{tokenAdmin}}
+
+### Crear un insumo con stock inicial (admin)
+POST {{host}}/api/insumos
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "codigo": "VAINILLA",
+  "nombre": "Esencia de vainilla",
+  "stockMinimo": 100,
+  "stockInicial": 500,
+  "unidadMedidaId": 3,
+  "estado": true
+}
+
+### Listar movimientos de inventario (admin o empleado)
+GET {{host}}/api/inventario/movimientos
+Authorization: Bearer {{tokenAdmin}}
+
+### Registrar una salida de inventario (admin o empleado)
+POST {{host}}/api/inventario/movimientos
+Content-Type: application/json
+Authorization: Bearer {{tokenMesero}}
+
+{
+  "insumoId": 1,
+  "tipoMovimiento": "Salida",
+  "cantidad": 100,
+  "motivo": "Consumo de una receta"
+}
+
+### Registrar un ajuste de inventario (admin o empleado)
+# En un Ajuste, la cantidad es el cambio: positiva para sumar y negativa para restar.
+POST {{host}}/api/inventario/movimientos
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "insumoId": 1,
+  "tipoMovimiento": "Ajuste",
+  "cantidad": -50,
+  "motivo": "Merma"
+}
+
+### Abrir la caja del cajero (admin o empleado)
+POST {{host}}/api/caja/turnos/abrir
+Content-Type: application/json
+Authorization: Bearer {{tokenCajero}}
+
+{
+  "montoInicial": 100
+}
+
+### Ver la caja abierta del usuario actual (admin o empleado)
+GET {{host}}/api/caja/turnos/abierto
+Authorization: Bearer {{tokenCajero}}
+
+### Cerrar una caja (admin o su dueño)
+PATCH {{host}}/api/caja/turnos/1/cerrar
+Content-Type: application/json
+Authorization: Bearer {{tokenCajero}}
+
+{
+  "montoFinalDeclarado": 118
+}
+
+### Listar métodos de pago
+GET {{host}}/api/pagos/metodos
+Authorization: Bearer {{tokenCajero}}
+
+### Registrar un pago completo (admin o empleado de caja)
+POST {{host}}/api/pagos
+Content-Type: application/json
+Authorization: Bearer {{tokenCajero}}
+
+{
+  "pedidoId": 1,
+  "detalles": [
+    {
+      "metodoPagoId": 1,
+      "monto": 18,
+      "referencia": "Pago en efectivo"
+    }
+  ]
+}
+
+### Ver mis pagos (cliente)
+GET {{host}}/api/pagos
+Authorization: Bearer {{tokenCliente}}
+
+### Anular un pago (admin)
+PATCH {{host}}/api/pagos/1/anular
+Authorization: Bearer {{tokenAdmin}}
+
+### Registrar datos fiscales del cliente
+POST {{host}}/api/facturas/datos-fiscales
+Content-Type: application/json
+Authorization: Bearer {{tokenCliente}}
+
+{
+  "razonSocial": "Cliente de Prueba SRL",
+  "numeroDocumento": "12345678",
+  "tipoDocumento": "NIT"
+}
+
+### Emitir una factura para un pago (cliente dueño o empleado)
+POST {{host}}/api/facturas
+Content-Type: application/json
+Authorization: Bearer {{tokenCliente}}
+
+{
+  "pagoId": 1,
+  "datoFiscalId": 1
+}
+
+### Ver mis facturas (cliente)
+GET {{host}}/api/facturas
+Authorization: Bearer {{tokenCliente}}
+
+### Anular una factura (admin)
+PATCH {{host}}/api/facturas/1/anular
+Authorization: Bearer {{tokenAdmin}}

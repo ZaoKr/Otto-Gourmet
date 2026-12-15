@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,13 +19,17 @@ public class CategoriasController : ControladorBase
     [HttpGet]
     public async Task<IActionResult> Listar()
     {
-        var categorias = await Db.Categorias
+        List<CategoriaDto> categorias = await Db.Categorias
+            .AsNoTracking()
             .OrderBy(c => c.Nombre)
-            .Select(c => new
+            .Select(c => new CategoriaDto
             {
-                c.Id,
-                c.Nombre,
-                cantidadProductos = c.Productos.Count
+                Id = c.Id,
+                Nombre = c.Nombre,
+                Slug = c.Slug,
+                Descripcion = c.Descripcion ?? "",
+                Estado = c.Estado,
+                CantidadProductos = c.Productos.Count
             })
             .ToListAsync();
 
@@ -34,14 +39,26 @@ public class CategoriasController : ControladorBase
     [HttpGet("{id}")]
     public async Task<IActionResult> Obtener(int id)
     {
-        Categoria categoria = await Db.Categorias.FindAsync(id);
+        CategoriaDto categoria = await Db.Categorias
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new CategoriaDto
+            {
+                Id = c.Id,
+                Nombre = c.Nombre,
+                Slug = c.Slug,
+                Descripcion = c.Descripcion ?? "",
+                Estado = c.Estado,
+                CantidadProductos = c.Productos.Count
+            })
+            .FirstOrDefaultAsync();
 
         if (categoria == null)
         {
-            return NotFound(new { mensaje = "No existe la categoría." });
+            return NoEncontrado("No existe la categoría.");
         }
 
-        return Ok(Respuesta(categoria));
+        return Ok(categoria);
     }
 
     [HttpPost]
@@ -59,11 +76,16 @@ public class CategoriasController : ControladorBase
             return ErrorSoloAdmin();
         }
 
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos de la categoría." });
+        }
+
         string nombre = (request.Nombre ?? "").Trim();
 
-        if (nombre.Length < 2)
+        if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener al menos 2 letras." });
+            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         bool existe = await Db.Categorias
@@ -78,14 +100,14 @@ public class CategoriasController : ControladorBase
         {
             Nombre = nombre,
             Slug = await GenerarSlugUnico(nombre, 0),
-            Descripcion = "",
-            Estado = true
+            Descripcion = (request.Descripcion ?? "").Trim(),
+            Estado = request.Estado ?? true
         };
 
         Db.Categorias.Add(categoria);
         await Db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Obtener), new { id = categoria.Id }, Respuesta(categoria));
+        return CreatedAtAction(nameof(Obtener), new { id = categoria.Id }, categoria.ToDto());
     }
 
     [HttpPut("{id}")]
@@ -107,14 +129,19 @@ public class CategoriasController : ControladorBase
 
         if (categoria == null)
         {
-            return NotFound(new { mensaje = "No existe la categoría." });
+            return NoEncontrado("No existe la categoría.");
+        }
+
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos de la categoría." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
 
-        if (nombre.Length < 2)
+        if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener al menos 2 letras." });
+            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         bool existe = await Db.Categorias
@@ -127,9 +154,22 @@ public class CategoriasController : ControladorBase
 
         categoria.Nombre = nombre;
         categoria.Slug = await GenerarSlugUnico(nombre, id);
+
+        if (request.Descripcion != null)
+        {
+            categoria.Descripcion = request.Descripcion.Trim();
+        }
+
+        if (request.Estado.HasValue)
+        {
+            categoria.Estado = request.Estado.Value;
+        }
+
         await Db.SaveChangesAsync();
 
-        return Ok(Respuesta(categoria));
+        int cantidadProductos = await Db.Productos.CountAsync(p => p.CategoriaId == categoria.Id);
+
+        return Ok(categoria.ToDto(cantidadProductos));
     }
 
     [HttpDelete("{id}")]
@@ -151,7 +191,7 @@ public class CategoriasController : ControladorBase
 
         if (categoria == null)
         {
-            return NotFound(new { mensaje = "No existe la categoría." });
+            return NoEncontrado("No existe la categoría.");
         }
 
         bool tieneProductos = await Db.Productos.AnyAsync(p => p.CategoriaId == id);
@@ -168,18 +208,6 @@ public class CategoriasController : ControladorBase
         await Db.SaveChangesAsync();
 
         return Ok(new { mensaje = "Categoría eliminada." });
-    }
-
-    private static object Respuesta(Categoria categoria)
-    {
-        return new
-        {
-            categoria.Id,
-            categoria.Nombre,
-            categoria.Slug,
-            categoria.Descripcion,
-            categoria.Estado
-        };
     }
 
     private async Task<string> GenerarSlugUnico(string nombre, int excluirId)
@@ -210,13 +238,12 @@ public class CategoriasController : ControladorBase
             }
         }
 
-        string limpio = Regex.Replace(sinTildes.ToString().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        string limpio = Regex.Replace(
+            sinTildes.ToString().ToLowerInvariant(),
+            "[^a-z0-9]+",
+            "-"
+        ).Trim('-');
 
         return limpio.Length > 0 ? limpio : "categoria";
     }
-}
-
-public class CategoriaRequest
-{
-    public string Nombre { get; set; }
 }

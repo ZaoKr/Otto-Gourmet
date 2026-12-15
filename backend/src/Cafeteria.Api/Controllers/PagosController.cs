@@ -1,0 +1,298 @@
+using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
+using Cafeteria.Api.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cafeteria.Api.Controllers;
+
+[Route("api/pagos")]
+public class PagosController : ControladorBase
+{
+    public PagosController(CafeteriaContext db) : base(db)
+    {
+    }
+
+    [HttpGet("metodos")]
+    public async Task<IActionResult> Metodos()
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        List<MetodoPagoDto> metodos = await Db.MetodosPago
+            .AsNoTracking()
+            .OrderBy(m => m.Nombre)
+            .Select(m => new MetodoPagoDto
+            {
+                Id = m.Id,
+                Nombre = m.Nombre,
+                Descripcion = m.Descripcion ?? ""
+            })
+            .ToListAsync();
+
+        return Ok(metodos);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Listar(int? pedidoId)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        IQueryable<Pago> consulta = ConsultaPagos();
+
+        if (!EsPersonal(usuario))
+        {
+            consulta = consulta.Where(p => p.Pedido.IdCliente == usuario.Id);
+        }
+
+        if (pedidoId.HasValue)
+        {
+            consulta = consulta.Where(p => p.PedidoId == pedidoId.Value);
+        }
+
+        List<Pago> pagos = await consulta
+            .OrderByDescending(p => p.FechaPago)
+            .ThenByDescending(p => p.Id)
+            .ToListAsync();
+
+        return Ok(pagos.Select(p => p.ToDto()).ToList());
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> Obtener(int id)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        Pago pago = await ConsultaPagos().FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pago == null)
+        {
+            return NoEncontrado("No existe el pago.");
+        }
+
+        if (!EsPersonal(usuario) && pago.Pedido.IdCliente != usuario.Id)
+        {
+            return ErrorProhibido("No puedes ver el pago de otra persona.");
+        }
+
+        return Ok(pago.ToDto());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Crear(PagoRequest request)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        if (!EsPersonal(usuario))
+        {
+            return ErrorSoloEmpleado();
+        }
+
+        if (request == null || request.PedidoId <= 0)
+        {
+            return BadRequest(new { mensaje = "Falta indicar el pedido." });
+        }
+
+        if (request.Detalles == null || request.Detalles.Count == 0)
+        {
+            return BadRequest(new { mensaje = "El pago debe tener al menos un detalle." });
+        }
+
+        Pedido pedido = await Db.Pedidos
+            .Include(p => p.Estado)
+            .Include(p => p.Pagos)
+                .ThenInclude(pg => pg.DetallePagos)
+            .FirstOrDefaultAsync(p => p.Id == request.PedidoId);
+
+        if (pedido == null)
+        {
+            return NoEncontrado("No existe el pedido.");
+        }
+
+        if (pedido.Estado?.Nombre == "Cancelado")
+        {
+            return BadRequest(new { mensaje = "No se puede pagar un pedido cancelado." });
+        }
+
+        decimal pagado = pedido.Pagos
+            .Where(p => p.Estado)
+            .Sum(p => p.DetallePagos.Sum(d => d.Monto));
+
+        decimal saldo = Math.Round(pedido.Total - pagado, 2);
+
+        if (saldo <= 0)
+        {
+            return Conflict(new { mensaje = "El pedido ya está pagado." });
+        }
+
+        CajaTurno caja;
+
+        if (request.TurnoCajaId.HasValue)
+        {
+            caja = await Db.CajasTurnos
+                .FirstOrDefaultAsync(c => c.Id == request.TurnoCajaId.Value);
+
+            if (caja == null)
+            {
+                return BadRequest(new { mensaje = "La caja indicada no existe." });
+            }
+
+            if (!caja.Estado)
+            {
+                return BadRequest(new { mensaje = "La caja indicada está cerrada." });
+            }
+
+            if (!EsAdmin(usuario) && caja.EmpleadoId != usuario.Id)
+            {
+                return ErrorProhibido("La caja indicada no te pertenece.");
+            }
+        }
+        else
+        {
+            caja = await Db.CajasTurnos
+                .FirstOrDefaultAsync(c => c.EmpleadoId == usuario.Id && c.Estado);
+
+            if (caja == null)
+            {
+                return BadRequest(new { mensaje = "Abre una caja antes de registrar el pago." });
+            }
+        }
+
+        HashSet<int> metodosAgregados = new HashSet<int>();
+        List<DetallePago> detalles = new List<DetallePago>();
+        decimal total = 0;
+
+        foreach (DetallePagoRequest item in request.Detalles)
+        {
+            if (item.Monto <= 0)
+            {
+                return BadRequest(new { mensaje = "Cada monto debe ser mayor a cero." });
+            }
+
+            if (!metodosAgregados.Add(item.MetodoPagoId))
+            {
+                return BadRequest(new { mensaje = "No repitas el mismo método de pago." });
+            }
+
+            MetodoPago metodo = await Db.MetodosPago.FindAsync(item.MetodoPagoId);
+
+            if (metodo == null)
+            {
+                return BadRequest(new { mensaje = "Uno de los métodos de pago no existe." });
+            }
+
+            decimal monto = Math.Round(item.Monto, 2);
+
+            detalles.Add(new DetallePago
+            {
+                MetodoPagoId = metodo.Id,
+                MetodoPago = metodo,
+                Monto = monto,
+                Referencia = (item.Referencia ?? "").Trim()
+            });
+
+            total += monto;
+        }
+
+        total = Math.Round(total, 2);
+
+        if (total != saldo)
+        {
+            return BadRequest(new
+            {
+                mensaje = "El total del pago (" + total + ") debe ser igual al saldo pendiente (" + saldo + ")."
+            });
+        }
+
+        Pago pago = new Pago
+        {
+            PedidoId = pedido.Id,
+            TurnoCajaId = caja.Id,
+            FechaPago = Reloj.Ahora(),
+            Estado = true,
+            DetallePagos = detalles
+        };
+
+        Db.Pagos.Add(pago);
+        await Db.SaveChangesAsync();
+
+        Pago creado = await ConsultaPagos()
+            .AsNoTracking()
+            .FirstAsync(p => p.Id == pago.Id);
+
+        return StatusCode(201, creado.ToDto());
+    }
+
+    [HttpPatch("{id}/anular")]
+    public async Task<IActionResult> Anular(int id)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        if (!EsAdmin(usuario))
+        {
+            return ErrorSoloAdmin();
+        }
+
+        Pago pago = await ConsultaPagos().FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pago == null)
+        {
+            return NoEncontrado("No existe el pago.");
+        }
+
+        if (!pago.Estado)
+        {
+            return BadRequest(new { mensaje = "El pago ya está anulado." });
+        }
+
+        pago.Estado = false;
+
+        if (pago.Factura != null)
+        {
+            pago.Factura.Estado = false;
+        }
+
+        await Db.SaveChangesAsync();
+
+        return Ok(pago.ToDto());
+    }
+
+    private IQueryable<Pago> ConsultaPagos()
+    {
+        return Db.Pagos
+            .Include(p => p.DetallePagos)
+                .ThenInclude(d => d.MetodoPago)
+            .Include(p => p.Factura)
+                .ThenInclude(f => f.DatoFiscal)
+            .Include(p => p.Pedido)
+                .ThenInclude(pe => pe.Estado)
+            .Include(p => p.Pedido)
+                .ThenInclude(pe => pe.Cliente)
+                    .ThenInclude(c => c.Usuario)
+            .AsSplitQuery();
+    }
+}
