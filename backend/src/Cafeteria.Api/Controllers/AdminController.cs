@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ public class AdminController : ControladorBase
         DateTime manana = hoy.AddDays(1);
 
         List<Pedido> pedidosHoy = await Db.Pedidos
+            .AsNoTracking()
             .Include(p => p.Estado)
             .Where(p => p.FechaCreacion >= hoy && p.FechaCreacion < manana)
             .ToListAsync();
@@ -41,18 +43,19 @@ public class AdminController : ControladorBase
             .ToList();
 
         List<PedidoItem> itemsHoy = await Db.PedidoItems
+            .AsNoTracking()
             .Include(i => i.Producto)
             .Where(i => idsPedidosValidos.Contains(i.IdPedido))
             .ToListAsync();
 
-        var topProductos = itemsHoy
+        List<TopProductoDto> topProductos = itemsHoy
             .GroupBy(i => i.Producto.Nombre)
-            .Select(g => new
+            .Select(g => new TopProductoDto
             {
-                nombre = g.Key,
-                cantidad = g.Sum(i => i.Cantidad)
+                Nombre = g.Key,
+                Cantidad = g.Sum(i => i.Cantidad)
             })
-            .OrderByDescending(x => x.cantidad)
+            .OrderByDescending(x => x.Cantidad)
             .Take(5)
             .ToList();
 
@@ -66,16 +69,18 @@ public class AdminController : ControladorBase
             .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
             .Sum(p => p.Total);
 
-        return Ok(new
+        AdminResumenDto resumen = new AdminResumenDto
         {
-            pedidosHoy = pedidosHoy.Count,
-            ventasHoy = Math.Round(ventasHoy, 2),
-            pendientes,
-            enPreparacion,
-            listos,
-            clientes,
-            productos,
-            topProductos
-        });
+            PedidosHoy = pedidosHoy.Count,
+            VentasHoy = Math.Round(ventasHoy, 2),
+            Pendientes = pendientes,
+            EnPreparacion = enPreparacion,
+            Listos = listos,
+            Clientes = clientes,
+            Productos = productos,
+            TopProductos = topProductos
+        };
+
+        return Ok(resumen);
     }
 }

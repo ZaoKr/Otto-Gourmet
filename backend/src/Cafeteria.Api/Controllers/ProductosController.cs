@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,9 @@ public class ProductosController : ControladorBase
         string buscar,
         bool soloDisponibles = false)
     {
-        IQueryable<Producto> consulta = Db.Productos.Include(p => p.Categoria);
+        IQueryable<Producto> consulta = Db.Productos
+            .AsNoTracking()
+            .Include(p => p.Categoria);
 
         if (categoriaId.HasValue)
         {
@@ -34,7 +37,7 @@ public class ProductosController : ControladorBase
 
             consulta = consulta.Where(p =>
                 p.Nombre.ToLower().Contains(texto) ||
-                p.Descripcion.ToLower().Contains(texto));
+                (p.Descripcion ?? "").ToLower().Contains(texto));
         }
 
         if (soloDisponibles)
@@ -42,42 +45,30 @@ public class ProductosController : ControladorBase
             consulta = consulta.Where(p => p.Disponible);
         }
 
-        var productos = await consulta
+        List<Producto> productos = await consulta
             .OrderBy(p => p.Nombre)
-            .Select(p => new
-            {
-                p.Id,
-                p.Codigo,
-                p.Nombre,
-                p.Descripcion,
-                p.Precio,
-                p.ImgUrl,
-                p.Disponible,
-                p.CategoriaId,
-                categoria = new
-                {
-                    p.Categoria.Id,
-                    p.Categoria.Nombre
-                }
-            })
             .ToListAsync();
 
-        return Ok(productos);
+        return Ok(productos.Select(p => p.ToDto()).ToList());
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> Obtener(int id)
     {
         Producto producto = await Db.Productos
+            .AsNoTracking()
             .Include(p => p.Categoria)
+            .Include(p => p.RecetaIngredientes)
+                .ThenInclude(r => r.Insumo)
+                    .ThenInclude(i => i.UnidadMedida)
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (producto == null)
         {
-            return NotFound(new { mensaje = "No existe el producto." });
+            return NoEncontrado("No existe el producto.");
         }
 
-        return Ok(Respuesta(producto));
+        return Ok(producto.ToDto(true));
     }
 
     [HttpPost]
@@ -95,18 +86,29 @@ public class ProductosController : ControladorBase
             return ErrorSoloAdmin();
         }
 
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos del producto." });
+        }
+
         string nombre = (request.Nombre ?? "").Trim();
         string descripcion = (request.Descripcion ?? "").Trim();
         string imgUrl = (request.ImgUrl ?? "").Trim();
+        string codigo = (request.Codigo ?? "").Trim();
 
         if (string.IsNullOrWhiteSpace(imgUrl))
         {
             return BadRequest(new { mensaje = "La URL de la imagen no puede estar vacía." });
         }
 
-        if (nombre.Length < 2)
+        if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener al menos 2 letras." });
+            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+        }
+
+        if (descripcion.Length > 255 || imgUrl.Length > 255)
+        {
+            return BadRequest(new { mensaje = "La descripción o la imagen son demasiado largas." });
         }
 
         if (request.Precio < 0)
@@ -121,21 +123,41 @@ public class ProductosController : ControladorBase
             return BadRequest(new { mensaje = "La categoría no existe." });
         }
 
+        if (codigo.Length > 255)
+        {
+            return BadRequest(new { mensaje = "El código es demasiado largo." });
+        }
+
+        if (codigo.Length > 0)
+        {
+            bool codigoExiste = await Db.Productos.AnyAsync(p => p.Codigo == codigo);
+
+            if (codigoExiste)
+            {
+                return Conflict(new { mensaje = "Ya existe un producto con ese código." });
+            }
+        }
+        else
+        {
+            codigo = await GenerarCodigoUnico(nombre);
+        }
+
         Producto producto = new Producto
         {
-            Codigo = await GenerarCodigoUnico(nombre),
+            Codigo = codigo,
             Nombre = nombre,
             Descripcion = descripcion,
             Precio = request.Precio,
+            ImgUrl = imgUrl,
             Disponible = request.Disponible,
-            CategoriaId = categoria.Id
+            CategoriaId = categoria.Id,
+            Categoria = categoria
         };
-        producto.ImgUrl = imgUrl;
 
         Db.Productos.Add(producto);
         await Db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Obtener), new { id = producto.Id }, Respuesta(producto, categoria));
+        return CreatedAtAction(nameof(Obtener), new { id = producto.Id }, producto.ToDto());
     }
 
     [HttpPut("{id}")]
@@ -159,15 +181,27 @@ public class ProductosController : ControladorBase
 
         if (producto == null)
         {
-            return NotFound(new { mensaje = "No existe el producto." });
+            return NoEncontrado("No existe el producto.");
+        }
+
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos del producto." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
         string descripcion = (request.Descripcion ?? "").Trim();
+        string imgUrl = (request.ImgUrl ?? "").Trim();
+        string codigo = (request.Codigo ?? "").Trim();
 
-        if (nombre.Length < 2)
+        if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener al menos 2 letras." });
+            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+        }
+
+        if (descripcion.Length > 255 || imgUrl.Length > 255)
+        {
+            return BadRequest(new { mensaje = "La descripción o la imagen son demasiado largas." });
         }
 
         if (request.Precio < 0)
@@ -182,16 +216,38 @@ public class ProductosController : ControladorBase
             return BadRequest(new { mensaje = "La categoría no existe." });
         }
 
+        if (codigo.Length > 0 && codigo != producto.Codigo)
+        {
+            if (codigo.Length > 255)
+            {
+                return BadRequest(new { mensaje = "El código es demasiado largo." });
+            }
+
+            bool codigoExiste = await Db.Productos.AnyAsync(p => p.Id != id && p.Codigo == codigo);
+
+            if (codigoExiste)
+            {
+                return Conflict(new { mensaje = "Ya existe otro producto con ese código." });
+            }
+
+            producto.Codigo = codigo;
+        }
+
         producto.Nombre = nombre;
         producto.Descripcion = descripcion;
         producto.Precio = request.Precio;
         producto.Disponible = request.Disponible;
         producto.CategoriaId = categoria.Id;
-        producto.ImgUrl = (request.ImgUrl ?? "").Trim();
+        producto.Categoria = categoria;
+
+        if (imgUrl.Length > 0)
+        {
+            producto.ImgUrl = imgUrl;
+        }
 
         await Db.SaveChangesAsync();
 
-        return Ok(Respuesta(producto, categoria));
+        return Ok(producto.ToDto());
     }
 
     [HttpPatch("{id}/disponibilidad")]
@@ -215,13 +271,18 @@ public class ProductosController : ControladorBase
 
         if (producto == null)
         {
-            return NotFound(new { mensaje = "No existe el producto." });
+            return NoEncontrado("No existe el producto.");
+        }
+
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Falta indicar la disponibilidad." });
         }
 
         producto.Disponible = request.Disponible;
         await Db.SaveChangesAsync();
 
-        return Ok(Respuesta(producto));
+        return Ok(producto.ToDto());
     }
 
     [HttpDelete("{id}")]
@@ -243,7 +304,7 @@ public class ProductosController : ControladorBase
 
         if (producto == null)
         {
-            return NotFound(new { mensaje = "No existe el producto." });
+            return NoEncontrado("No existe el producto.");
         }
 
         bool tienePedidos = await Db.PedidoItems.AnyAsync(i => i.IdProducto == id);
@@ -263,28 +324,142 @@ public class ProductosController : ControladorBase
         return Ok(new { mensaje = "Producto eliminado." });
     }
 
-    private static object Respuesta(Producto producto, Categoria categoria = null)
+    [HttpGet("{id}/receta")]
+    public async Task<IActionResult> ObtenerReceta(int id)
     {
-        Categoria datosCategoria = categoria ?? producto.Categoria;
+        bool existe = await Db.Productos.AnyAsync(p => p.Id == id);
 
-        return new
+        if (!existe)
         {
-            producto.Id,
-            producto.Codigo,
-            producto.Nombre,
-            producto.Descripcion,
-            producto.Precio,
-            producto.ImgUrl,
-            producto.Disponible,
-            producto.CategoriaId,
-            categoria = datosCategoria == null
-                ? null
-                : new
-                {
-                    datosCategoria.Id,
-                    datosCategoria.Nombre
-                }
-        };
+            return NoEncontrado("No existe el producto.");
+        }
+
+        return Ok(await ListarReceta(id));
+    }
+
+    [HttpPut("{id}/receta")]
+    public async Task<IActionResult> ActualizarReceta(int id, List<RecetaIngredienteRequest> request)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        if (!EsAdmin(usuario))
+        {
+            return ErrorSoloAdmin();
+        }
+
+        bool existe = await Db.Productos.AnyAsync(p => p.Id == id);
+
+        if (!existe)
+        {
+            return NoEncontrado("No existe el producto.");
+        }
+
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los ingredientes de la receta." });
+        }
+
+        HashSet<int> insumosAgregados = new HashSet<int>();
+        List<Receta_Ingrediente> nuevas = new List<Receta_Ingrediente>();
+
+        foreach (RecetaIngredienteRequest item in request)
+        {
+            if (item.InsumoId <= 0)
+            {
+                return BadRequest(new { mensaje = "Uno de los insumos no es válido." });
+            }
+
+            if (item.CantidadRequerida <= 0)
+            {
+                return BadRequest(new { mensaje = "La cantidad de cada insumo debe ser mayor a cero." });
+            }
+
+            if (!insumosAgregados.Add(item.InsumoId))
+            {
+                return BadRequest(new { mensaje = "No repitas el mismo insumo en la receta." });
+            }
+
+            Insumo insumo = await Db.Insumos.FindAsync(item.InsumoId);
+
+            if (insumo == null)
+            {
+                return BadRequest(new { mensaje = "Uno de los insumos no existe." });
+            }
+
+            nuevas.Add(new Receta_Ingrediente
+            {
+                ProductoId = id,
+                InsumoId = item.InsumoId,
+                Cantidad = Math.Round(item.CantidadRequerida, 3)
+            });
+        }
+
+        List<Receta_Ingrediente> existentes = await Db.RecetasIngredientes
+            .Where(r => r.ProductoId == id)
+            .ToListAsync();
+
+        Db.RecetasIngredientes.RemoveRange(existentes);
+        Db.RecetasIngredientes.AddRange(nuevas);
+        await Db.SaveChangesAsync();
+
+        return Ok(await ListarReceta(id));
+    }
+
+    [HttpDelete("{id}/receta")]
+    public async Task<IActionResult> EliminarReceta(int id)
+    {
+        Usuario usuario = UsuarioActual();
+
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
+
+        if (!EsAdmin(usuario))
+        {
+            return ErrorSoloAdmin();
+        }
+
+        bool existe = await Db.Productos.AnyAsync(p => p.Id == id);
+
+        if (!existe)
+        {
+            return NoEncontrado("No existe el producto.");
+        }
+
+        List<Receta_Ingrediente> receta = await Db.RecetasIngredientes
+            .Where(r => r.ProductoId == id)
+            .ToListAsync();
+
+        Db.RecetasIngredientes.RemoveRange(receta);
+        await Db.SaveChangesAsync();
+
+        return Ok(new { mensaje = "Receta eliminada." });
+    }
+
+    private async Task<List<RecetaIngredienteDto>> ListarReceta(int productoId)
+    {
+        return await Db.RecetasIngredientes
+            .AsNoTracking()
+            .Include(r => r.Insumo)
+                .ThenInclude(i => i.UnidadMedida)
+            .Where(r => r.ProductoId == productoId)
+            .OrderBy(r => r.InsumoId)
+            .Select(r => new RecetaIngredienteDto
+            {
+                ProductoId = r.ProductoId,
+                InsumoId = r.InsumoId,
+                Insumo = r.Insumo.Nombre,
+                UnidadMedida = r.Insumo.UnidadMedida.Nombre,
+                Abreviatura = r.Insumo.UnidadMedida.Abreviatura,
+                CantidadRequerida = r.Cantidad
+            })
+            .ToListAsync();
     }
 
     private async Task<string> GenerarCodigoUnico(string nombre)
@@ -315,7 +490,11 @@ public class ProductosController : ControladorBase
             }
         }
 
-        string limpio = Regex.Replace(sinTildes.ToString().ToUpperInvariant(), "[^A-Z0-9]+", "-").Trim('-');
+        string limpio = Regex.Replace(
+            sinTildes.ToString().ToUpperInvariant(),
+            "[^A-Z0-9]+",
+            "-"
+        ).Trim('-');
 
         if (limpio.Length == 0)
         {
@@ -324,19 +503,4 @@ public class ProductosController : ControladorBase
 
         return limpio.Length > 240 ? limpio.Substring(0, 240) : limpio;
     }
-}
-
-public class ProductoRequest
-{
-    public string Nombre { get; set; }
-    public string Descripcion { get; set; }
-    public decimal Precio { get; set; }
-    public bool Disponible { get; set; } = true;
-    public string ImgUrl { get; set; }
-    public int CategoriaId { get; set; }
-}
-
-public class DisponibilidadRequest
-{
-    public bool Disponible { get; set; }
 }
