@@ -38,6 +38,8 @@ La API queda disponible en `http://localhost:5196`. Al arrancar crea la base si 
 Si necesitas empezar de cero, detén la API, borra `backend/src/Cafeteria.Api/cafeteria.db` y vuelve a ejecutarla. La base local está en `.gitignore` para no ensuciar el repositorio. También puedes probar los endpoints con `backend/src/Cafeteria.Api/Cafeteria.Api.http`.
 
 > Si usas PostgreSQL, el esquema de 26 tablas reemplaza al anterior. Hay que reiniciar la base una vez para que `EnsureCreated` cree las tablas nuevas.
+>
+> Esta revisión agrega índices únicos filtrados (un pago activo por pedido y una caja abierta por empleado). Si ya tienes una base creada antes de esta revisión, vuelve a crearla para que se apliquen.
 
 ### Endpoints principales
 
@@ -50,7 +52,7 @@ Si necesitas empezar de cero, detén la API, borra `backend/src/Cafeteria.Api/ca
 - `api/mesas` y `api/reservas`: mesas y reservas.
 - `api/insumos`, `api/insumos/unidades` y `api/inventario/movimientos`: insumos, stock calculado y movimientos.
 - `api/caja/turnos`: apertura, consulta de turno abierto y cierre de caja.
-- `api/pagos` y `api/pagos/metodos`: cobros divididos, anulación (devuelve el pedido a `Pendiente`) y métodos de pago.
+- `api/pagos` y `api/pagos/metodos`: cobros divididos de pedidos entregados, anulación (devuelve el pedido a `Pendiente`) y métodos de pago.
 - `api/facturas`: facturas y datos fiscales.
 - `api/admin/resumen`: resumen del día (`ventasHoy` suma únicamente pagos activos del día).
 

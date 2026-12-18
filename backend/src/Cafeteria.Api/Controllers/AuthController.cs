@@ -67,29 +67,42 @@ public class AuthController : ControladorBase
             return Conflict(new MensajeDto { Mensaje = "Ya existe una cuenta con ese correo." });
         }
 
-        Usuario usuario = new Usuario
+        await using var transaccion = await Db.Database.BeginTransactionAsync();
+
+        try
         {
-            Nombre = nombre,
-            Apellido = apellido,
-            Correo = email,
-            GeneroId = request.GeneroId
-        };
+            Usuario usuario = new Usuario
+            {
+                Nombre = nombre,
+                Apellido = apellido,
+                Correo = email,
+                GeneroId = request.GeneroId
+            };
 
-        usuario.PasswordHash = hasher.HashPassword(usuario, password);
+            usuario.PasswordHash = hasher.HashPassword(usuario, password);
 
-        Db.Usuarios.Add(usuario);
-        await Db.SaveChangesAsync();
+            Db.Usuarios.Add(usuario);
+            await Db.SaveChangesAsync();
 
-        Cliente cliente = new Cliente { UsuarioId = usuario.Id };
-        usuario.Cliente = cliente;
-        Db.Clientes.Add(cliente);
+            Cliente cliente = new Cliente { UsuarioId = usuario.Id };
+            usuario.Cliente = cliente;
+            Db.Clientes.Add(cliente);
 
-        DateTime ahora = Reloj.Ahora();
-        Sesion sesion = CrearSesion(usuario, ahora);
-        Db.Sesiones.Add(sesion);
-        await Db.SaveChangesAsync();
+            DateTime ahora = Reloj.Ahora();
+            Sesion sesion = CrearSesion(usuario, ahora);
+            Db.Sesiones.Add(sesion);
+            await Db.SaveChangesAsync();
 
-        return Ok(sesion.ToDto(usuario));
+            await transaccion.CommitAsync();
+
+            return Ok(sesion.ToDto(usuario));
+        }
+        catch (DbUpdateException)
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto { Mensaje = "Ya existe una cuenta con ese correo." });
+        }
     }
 
     [HttpPost("login")]

@@ -300,7 +300,7 @@ public class FacturasController : ControladorBase
             return ErrorProhibido("No puedes facturar el pago de otra persona.");
         }
 
-        using var transaccion = await Db.Database.BeginTransactionAsync();
+        await using var transaccion = await Db.Database.BeginTransactionAsync();
 
         DatoFiscal dato;
 
@@ -372,9 +372,18 @@ public class FacturasController : ControladorBase
             Estado = true
         };
 
-        Db.Facturas.Add(factura);
-        await Db.SaveChangesAsync();
-        await transaccion.CommitAsync();
+        try
+        {
+            Db.Facturas.Add(factura);
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto { Mensaje = "El pago ya tiene una factura." });
+        }
 
         Factura creada = await ConsultaFacturas()
             .AsNoTracking()

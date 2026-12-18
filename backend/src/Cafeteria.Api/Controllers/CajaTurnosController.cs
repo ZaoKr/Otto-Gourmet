@@ -159,7 +159,15 @@ public class CajaTurnosController : ControladorBase
         };
 
         Db.CajasTurnos.Add(caja);
-        await Db.SaveChangesAsync();
+
+        try
+        {
+            await Db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new MensajeDto { Mensaje = "Ya tienes una caja abierta." });
+        }
 
         CajaTurno creada = await ConsultaCajas()
             .AsNoTracking()

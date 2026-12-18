@@ -71,12 +71,12 @@ public abstract class ControladorBase : ControllerBase
 
     protected static bool EsEmpleado(Usuario usuario)
     {
-        return usuario?.Empleado != null && usuario.Empleado.Estado;
+        return TieneRol(usuario, "admin", "mesero", "cajero");
     }
 
     protected static bool EsPersonal(Usuario usuario)
     {
-        return EsAdmin(usuario) || EsEmpleado(usuario) || TieneRol(usuario, "mesero", "cajero");
+        return EsEmpleado(usuario);
     }
 
     protected static string RolDe(Usuario usuario)
