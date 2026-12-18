@@ -3,6 +3,7 @@ using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cafeteria.Api.Controllers;
@@ -106,6 +107,7 @@ public class AuthController : ControladorBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<ActionResult<SesionDto>> Login(LoginRequest request)
     {
         if (request == null)

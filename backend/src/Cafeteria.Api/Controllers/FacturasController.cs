@@ -108,7 +108,15 @@ public class FacturasController : ControladorBase
         };
 
         Db.DatosFiscales.Add(dato);
-        await Db.SaveChangesAsync();
+
+        try
+        {
+            await Db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new MensajeDto { Mensaje = "Ya tienes un dato fiscal con ese número de documento." });
+        }
 
         return StatusCode(201, dato.ToDto());
     }
@@ -156,7 +164,14 @@ public class FacturasController : ControladorBase
         dato.NumeroDocumento = numeroDocumento;
         dato.TipoDocumento = tipoDocumento;
 
-        await Db.SaveChangesAsync();
+        try
+        {
+            await Db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new MensajeDto { Mensaje = "Ya existe otro dato fiscal con ese número de documento." });
+        }
 
         return Ok(dato.ToDto());
     }
@@ -343,7 +358,20 @@ public class FacturasController : ControladorBase
                 };
 
                 Db.DatosFiscales.Add(dato);
-                await Db.SaveChangesAsync();
+
+                try
+                {
+                    await Db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    await transaccion.RollbackAsync();
+
+                    return Conflict(new MensajeDto
+                    {
+                        Mensaje = "Ya existe un dato fiscal con ese número de documento para el cliente."
+                    });
+                }
             }
         }
         else
@@ -383,6 +411,15 @@ public class FacturasController : ControladorBase
             await transaccion.RollbackAsync();
 
             return Conflict(new MensajeDto { Mensaje = "El pago ya tiene una factura." });
+        }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "Otra persona está facturando este pago. Vuelve a intentarlo."
+            });
         }
 
         Factura creada = await ConsultaFacturas()

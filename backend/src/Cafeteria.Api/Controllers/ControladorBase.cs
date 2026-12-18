@@ -1,8 +1,8 @@
 using Cafeteria.Api.Data;
 using Cafeteria.Api.Dtos;
+using Cafeteria.Api.Filtros;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Cafeteria.Api.Controllers;
 
@@ -18,32 +18,12 @@ public abstract class ControladorBase : ControllerBase
 
     protected Usuario UsuarioActual()
     {
-        string autorizacion = Request.Headers.Authorization.ToString();
-
-        if (!autorizacion.StartsWith("Bearer "))
+        if (HttpContext?.Items.TryGetValue(UsuarioActualFilter.Clave, out object valor) == true)
         {
-            return null;
+            return valor as Usuario;
         }
 
-        string token = autorizacion.Substring("Bearer ".Length).Trim();
-
-        if (string.IsNullOrWhiteSpace(token))
-        {
-            return null;
-        }
-
-        DateTime ahora = Reloj.Ahora();
-
-        Sesion sesion = Db.Sesiones
-            .Include(s => s.Usuario)
-                .ThenInclude(u => u.Cliente)
-            .Include(s => s.Usuario)
-                .ThenInclude(u => u.Empleado)
-                    .ThenInclude(e => e.EmpleadoRoles)
-                        .ThenInclude(er => er.Rol)
-            .FirstOrDefault(s => s.Token == token && s.FechaExpiracion > ahora);
-
-        return sesion?.Usuario;
+        return null;
     }
 
     protected static bool TieneRol(Usuario usuario, params string[] roles)
@@ -107,5 +87,25 @@ public abstract class ControladorBase : ControllerBase
     protected ActionResult NoEncontrado(string mensaje)
     {
         return NotFound(new MensajeDto { Mensaje = mensaje });
+    }
+
+    protected static bool EsConflictoDeConcurrencia(Exception ex)
+    {
+        for (Exception actual = ex; actual != null; actual = actual.InnerException)
+        {
+            if (actual is Npgsql.PostgresException pg &&
+                (pg.SqlState == "40001" || pg.SqlState == "40P01"))
+            {
+                return true;
+            }
+
+            if (actual is Microsoft.Data.Sqlite.SqliteException sqlite &&
+                (sqlite.SqliteErrorCode == 5 || sqlite.SqliteErrorCode == 6))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -212,115 +212,210 @@ public class PedidosController : ControladorBase
             return ErrorProhibido("Tu usuario no tiene perfil de cliente ni de empleado.");
         }
 
-        List<Mesa> mesas = new List<Mesa>();
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        if (tipo == "Mesa")
+        int pedidoId;
+
+        try
         {
-            foreach (int numeroMesa in numerosMesa)
-            {
-                Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
+            List<Mesa> mesas = new List<Mesa>();
 
-                if (mesa == null)
+            if (tipo == "Mesa")
+            {
+                foreach (int numeroMesa in numerosMesa)
                 {
-                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
+                    Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
+
+                    if (mesa == null)
+                    {
+                        return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
+                    }
+
+                    if (!mesa.Estado)
+                    {
+                        return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
+                    }
+
+                    if (await MesaOcupada(mesa.Id))
+                    {
+                        return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
+                    }
+
+                    mesas.Add(mesa);
                 }
-
-                if (!mesa.Estado)
-                {
-                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
-                }
-
-                if (await MesaOcupada(mesa.Id))
-                {
-                    return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
-                }
-
-                mesas.Add(mesa);
-            }
-        }
-
-        using var transaccion = await Db.Database.BeginTransactionAsync();
-
-        Pedido pedido = new Pedido
-        {
-            IdEstado = estadoPendiente.Id,
-            Estado = estadoPendiente,
-            NotasGenerales = notas,
-            FechaCreacion = Reloj.Ahora(),
-            IdCliente = clienteId,
-            IdMesero = meseroId,
-            Total = 0,
-            MetodoPago = metodoPago
-        };
-
-        foreach (Mesa mesa in mesas)
-        {
-            pedido.PedidoMesas.Add(new PedidoMesa { Mesa = mesa });
-        }
-
-        HashSet<int> productosAgregados = new HashSet<int>();
-        decimal total = 0;
-
-        foreach (PedidoItemRequest item in request.Items)
-        {
-            if (item.Cantidad < 1 || item.Cantidad > 20)
-            {
-                return BadRequest(new MensajeDto { Mensaje = "La cantidad debe estar entre 1 y 20." });
             }
 
-            if (!productosAgregados.Add(item.ProductoId))
+            Pedido pedido = new Pedido
             {
-                return BadRequest(new MensajeDto { Mensaje = "No repitas el mismo producto en el pedido." });
-            }
-
-            Producto producto = await Db.Productos
-                .FirstOrDefaultAsync(p => p.Id == item.ProductoId);
-
-            if (producto == null)
-            {
-                return BadRequest(new MensajeDto { Mensaje = "Uno de los productos no existe." });
-            }
-
-            if (!producto.Disponible)
-            {
-                return BadRequest(new MensajeDto { Mensaje = "El producto '" + producto.Nombre + "' no está disponible."
-                });
-            }
-
-            string notasItem = (item.Notas ?? "").Trim();
-
-            if (notasItem.Length > 150)
-            {
-                return BadRequest(new MensajeDto { Mensaje = "Una nota de producto es demasiado larga." });
-            }
-
-            PedidoItem linea = new PedidoItem
-            {
-                IdProducto = producto.Id,
-                Producto = producto,
-                Cantidad = item.Cantidad,
-                PrecioUnitario = producto.Precio
+                IdEstado = estadoPendiente.Id,
+                Estado = estadoPendiente,
+                NotasGenerales = notas,
+                FechaCreacion = Reloj.Ahora(),
+                IdCliente = clienteId,
+                IdMesero = meseroId,
+                Total = 0,
+                MetodoPago = metodoPago
             };
 
-            if (notasItem.Length > 0)
+            foreach (Mesa mesa in mesas)
             {
-                linea.Notas.Add(new PedidoItemNota { Nota = notasItem });
+                pedido.PedidoMesas.Add(new PedidoMesa { Mesa = mesa });
             }
 
-            pedido.Items.Add(linea);
-            total += producto.Precio * item.Cantidad;
+            HashSet<int> productosAgregados = new HashSet<int>();
+            Dictionary<int, (Insumo Insumo, decimal Cantidad)> consumos =
+                new Dictionary<int, (Insumo Insumo, decimal Cantidad)>();
+            decimal total = 0;
+
+            foreach (PedidoItemRequest item in request.Items)
+            {
+                if (item.Cantidad < 1 || item.Cantidad > 20)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "La cantidad debe estar entre 1 y 20." });
+                }
+
+                if (!productosAgregados.Add(item.ProductoId))
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "No repitas el mismo producto en el pedido." });
+                }
+
+                Producto producto = await Db.Productos
+                    .AsNoTracking()
+                    .Include(p => p.RecetaIngredientes)
+                        .ThenInclude(r => r.Insumo)
+                            .ThenInclude(i => i.UnidadMedida)
+                    .Include(p => p.RecetaIngredientes)
+                        .ThenInclude(r => r.Insumo)
+                            .ThenInclude(i => i.MovimientosInventario)
+                    .FirstOrDefaultAsync(p => p.Id == item.ProductoId);
+
+                if (producto == null)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "Uno de los productos no existe." });
+                }
+
+                if (!producto.Disponible)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "El producto '" + producto.Nombre + "' no está disponible."
+                    });
+                }
+
+                string notasItem = (item.Notas ?? "").Trim();
+
+                if (notasItem.Length > 150)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "Una nota de producto es demasiado larga." });
+                }
+
+                PedidoItem linea = new PedidoItem
+                {
+                    IdProducto = producto.Id,
+                    Cantidad = item.Cantidad,
+                    PrecioUnitario = producto.Precio
+                };
+
+                if (notasItem.Length > 0)
+                {
+                    linea.Notas.Add(new PedidoItemNota { Nota = notasItem });
+                }
+
+                pedido.Items.Add(linea);
+                total += producto.Precio * item.Cantidad;
+
+                foreach (Receta_Ingrediente ingrediente in producto.RecetaIngredientes)
+                {
+                    decimal requerido = Math.Round(ingrediente.Cantidad * item.Cantidad, 3);
+
+                    if (requerido <= 0)
+                    {
+                        continue;
+                    }
+
+                    if (consumos.TryGetValue(ingrediente.InsumoId, out var actual))
+                    {
+                        consumos[ingrediente.InsumoId] = (actual.Insumo, actual.Cantidad + requerido);
+                    }
+                    else
+                    {
+                        consumos[ingrediente.InsumoId] = (ingrediente.Insumo, requerido);
+                    }
+                }
+            }
+
+            foreach ((Insumo insumo, decimal cantidad) in consumos.Values)
+            {
+                decimal stockActual = Math.Round(insumo.CalcularStock(), 3);
+
+                if (cantidad > stockActual)
+                {
+                    return BadRequest(new MensajeDto
+                    {
+                        Mensaje = "No hay stock suficiente de " + insumo.Nombre + ". Disponible: " + stockActual +
+                            ", requerido: " + cantidad + "."
+                    });
+                }
+            }
+
+            foreach (KeyValuePair<int, (Insumo Insumo, decimal Cantidad)> consumo in consumos)
+            {
+                Insumo insumo = consumo.Value.Insumo;
+                decimal cantidad = consumo.Value.Cantidad;
+
+                int filas = await Db.Insumos
+                    .Where(i => i.Id == insumo.Id && i.Stock >= cantidad)
+                    .ExecuteUpdateAsync(s => s.SetProperty(i => i.Stock, i => i.Stock - cantidad));
+
+                if (filas == 0)
+                {
+                    await transaccion.RollbackAsync();
+
+                    return BadRequest(new MensajeDto
+                    {
+                        Mensaje = "No hay stock suficiente de " + insumo.Nombre + "."
+                    });
+                }
+            }
+
+            pedido.Total = Math.Round(total, 2);
+
+            Db.Pedidos.Add(pedido);
+            await Db.SaveChangesAsync();
+            pedidoId = pedido.Id;
+
+            if (consumos.Count > 0)
+            {
+                foreach (KeyValuePair<int, (Insumo Insumo, decimal Cantidad)> consumo in consumos)
+                {
+                    Db.MovimientosInventario.Add(new MovimientoInventario
+                    {
+                        InsumoId = consumo.Key,
+                        UsuarioId = usuario.Id,
+                        TipoMovimiento = "Salida",
+                        Cantidad = consumo.Value.Cantidad,
+                        Fecha = pedido.FechaCreacion,
+                        Descripcion = "Consumo por pedido #" + pedido.Id
+                    });
+                }
+
+                await Db.SaveChangesAsync();
+            }
+
+            await transaccion.CommitAsync();
         }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
+        {
+            await transaccion.RollbackAsync();
 
-        pedido.Total = Math.Round(total, 2);
-
-        Db.Pedidos.Add(pedido);
-        await Db.SaveChangesAsync();
-
-        await transaccion.CommitAsync();
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "La mesa o el stock fueron actualizados por otra persona. Vuelve a intentarlo."
+            });
+        }
 
         Pedido creado = await ConsultaPedidos()
             .AsNoTracking()
-            .FirstAsync(p => p.Id == pedido.Id);
+            .FirstAsync(p => p.Id == pedidoId);
 
         return StatusCode(201, creado.ToDto());
     }
@@ -347,57 +442,105 @@ public class PedidosController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "Ese estado no existe." });
         }
 
-        Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        if (pedido == null)
+        try
         {
-            return NoEncontrado("No existe el pedido.");
-        }
+            Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
 
-        string estadoActual = pedido.Estado?.Nombre ?? "";
-
-        if (!EsPersonal(usuario))
-        {
-            if (pedido.IdCliente != usuario.Id)
+            if (pedido == null)
             {
-                return ErrorProhibido("No puedes cambiar el pedido de otra persona.");
+                return NoEncontrado("No existe el pedido.");
             }
 
-            if (estadoActual != "Pendiente" || nuevoEstado != "Cancelado")
-            {
-                return ErrorProhibido("Solo puedes cancelar tus pedidos que todavía están pendientes.");
-            }
-        }
+            string estadoActual = pedido.Estado?.Nombre ?? "";
 
-        if (estadoActual == nuevoEstado)
-        {
+            if (!EsPersonal(usuario))
+            {
+                if (pedido.IdCliente != usuario.Id)
+                {
+                    return ErrorProhibido("No puedes cambiar el pedido de otra persona.");
+                }
+
+                if (estadoActual != "Pendiente" || nuevoEstado != "Cancelado")
+                {
+                    return ErrorProhibido("Solo puedes cancelar tus pedidos que todavía están pendientes.");
+                }
+            }
+
+            if (estadoActual == nuevoEstado)
+            {
+                return Ok(pedido.ToDto());
+            }
+
+            if (!CambiosPermitidos.TryGetValue(estadoActual, out string[] permitidos))
+            {
+                return BadRequest(new MensajeDto { Mensaje = "El pedido tiene un estado desconocido." });
+            }
+
+            if (!permitidos.Contains(nuevoEstado))
+            {
+                return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + estadoActual + " a " + nuevoEstado + "."
+                });
+            }
+
+            EstadoPedido estadoNuevo = await Db.EstadosPedido
+                .FirstOrDefaultAsync(e => e.Nombre == nuevoEstado);
+
+            if (estadoNuevo == null)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "Ese estado no está configurado en la base de datos." });
+            }
+
+            if (nuevoEstado == "Cancelado")
+            {
+                string descripcionConsumo = "Consumo por pedido #" + pedido.Id;
+                List<MovimientoInventario> consumos = await Db.MovimientosInventario
+                    .Where(m => m.TipoMovimiento == "Salida" && m.Descripcion == descripcionConsumo)
+                    .ToListAsync();
+
+                foreach (IGrouping<int, MovimientoInventario> grupo in consumos.GroupBy(m => m.InsumoId))
+                {
+                    decimal cantidad = Math.Round(grupo.Sum(m => m.Cantidad), 3);
+
+                    if (cantidad <= 0)
+                    {
+                        continue;
+                    }
+
+                    await Db.Insumos
+                        .Where(i => i.Id == grupo.Key)
+                        .ExecuteUpdateAsync(s => s.SetProperty(i => i.Stock, i => i.Stock + cantidad));
+
+                    Db.MovimientosInventario.Add(new MovimientoInventario
+                    {
+                        InsumoId = grupo.Key,
+                        UsuarioId = usuario.Id,
+                        TipoMovimiento = "Entrada",
+                        Cantidad = cantidad,
+                        Fecha = Reloj.Ahora(),
+                        Descripcion = "Cancelación pedido #" + pedido.Id
+                    });
+                }
+            }
+
+            pedido.IdEstado = estadoNuevo.Id;
+            pedido.Estado = estadoNuevo;
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
             return Ok(pedido.ToDto());
         }
-
-        if (!CambiosPermitidos.TryGetValue(estadoActual, out string[] permitidos))
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
         {
-            return BadRequest(new MensajeDto { Mensaje = "El pedido tiene un estado desconocido." });
-        }
+            await transaccion.RollbackAsync();
 
-        if (!permitidos.Contains(nuevoEstado))
-        {
-            return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + estadoActual + " a " + nuevoEstado + "."
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El pedido fue actualizado por otra persona. Vuelve a intentarlo."
             });
         }
-
-        EstadoPedido estadoNuevo = await Db.EstadosPedido
-            .FirstOrDefaultAsync(e => e.Nombre == nuevoEstado);
-
-        if (estadoNuevo == null)
-        {
-            return BadRequest(new MensajeDto { Mensaje = "Ese estado no está configurado en la base de datos." });
-        }
-
-        pedido.IdEstado = estadoNuevo.Id;
-        pedido.Estado = estadoNuevo;
-        await Db.SaveChangesAsync();
-
-        return Ok(pedido.ToDto());
     }
 
     [HttpPatch("{id}/mesa")]
@@ -420,20 +563,6 @@ public class PedidosController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "Falta indicar la mesa." });
         }
 
-        Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
-
-        if (pedido == null)
-        {
-            return NoEncontrado("No existe el pedido.");
-        }
-
-        string estadoActual = pedido.Estado?.Nombre ?? "";
-
-        if (estadoActual == "Cancelado" || estadoActual == "Entregado" || estadoActual == "Pagado")
-        {
-            return BadRequest(new MensajeDto { Mensaje = "No se puede cambiar la mesa de un pedido " + estadoActual.ToLower() + "." });
-        }
-
         List<int> numerosMesa = new List<int>();
 
         if (request.NumerosMesa != null)
@@ -453,54 +582,84 @@ public class PedidosController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "La mesa no existe." });
         }
 
-        List<Mesa> mesas = new List<Mesa>();
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        foreach (int numeroMesa in numerosMesa)
+        int pedidoId;
+
+        try
         {
-            Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
+            Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
 
-            if (mesa == null)
+            if (pedido == null)
             {
-                return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
+                return NoEncontrado("No existe el pedido.");
             }
 
-            if (!mesa.Estado)
+            string estadoActual = pedido.Estado?.Nombre ?? "";
+
+            if (estadoActual == "Cancelado" || estadoActual == "Entregado" || estadoActual == "Pagado")
             {
-                return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
+                return BadRequest(new MensajeDto { Mensaje = "No se puede cambiar la mesa de un pedido " + estadoActual.ToLower() + "." });
             }
 
-            if (await MesaOcupada(mesa.Id, pedido.Id))
+            List<Mesa> mesas = new List<Mesa>();
+
+            foreach (int numeroMesa in numerosMesa)
             {
-                return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
+                Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
+
+                if (mesa == null)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
+                }
+
+                if (!mesa.Estado)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
+                }
+
+                if (await MesaOcupada(mesa.Id, pedido.Id))
+                {
+                    return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
+                }
+
+                mesas.Add(mesa);
             }
 
-            mesas.Add(mesa);
+            Db.PedidosMesas.RemoveRange(pedido.PedidoMesas);
+            await Db.SaveChangesAsync();
+
+            foreach (Mesa mesa in mesas)
+            {
+                Db.PedidosMesas.Add(new PedidoMesa
+                {
+                    PedidoId = pedido.Id,
+                    MesaId = mesa.Id
+                });
+            }
+
+            if (mesas.Count > 0)
+            {
+                await Db.SaveChangesAsync();
+            }
+
+            pedidoId = pedido.Id;
+            await transaccion.CommitAsync();
         }
-
-        using var transaccion = await Db.Database.BeginTransactionAsync();
-
-        Db.PedidosMesas.RemoveRange(pedido.PedidoMesas);
-        await Db.SaveChangesAsync();
-
-        foreach (Mesa mesa in mesas)
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
         {
-            Db.PedidosMesas.Add(new PedidoMesa
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
             {
-                PedidoId = pedido.Id,
-                MesaId = mesa.Id
+                Mensaje = "La mesa fue ocupada por otro pedido. Vuelve a intentarlo."
             });
         }
 
-        if (mesas.Count > 0)
-        {
-            await Db.SaveChangesAsync();
-        }
-
-        await transaccion.CommitAsync();
-
         Pedido actualizado = await ConsultaPedidos()
             .AsNoTracking()
-            .FirstAsync(p => p.Id == pedido.Id);
+            .FirstAsync(p => p.Id == pedidoId);
 
         return Ok(actualizado.ToDto());
     }

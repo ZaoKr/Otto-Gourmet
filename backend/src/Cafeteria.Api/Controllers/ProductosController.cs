@@ -392,8 +392,31 @@ public class ProductosController : ControladorBase
             .Where(r => r.ProductoId == id)
             .ToListAsync();
 
-        Db.RecetasIngredientes.RemoveRange(existentes);
-        Db.RecetasIngredientes.AddRange(nuevas);
+        Dictionary<int, Receta_Ingrediente> existentesPorInsumo =
+            existentes.ToDictionary(r => r.InsumoId);
+
+        HashSet<int> deseados = nuevas.Select(n => n.InsumoId).ToHashSet();
+        List<Receta_Ingrediente> sobrantes = existentesPorInsumo.Values
+            .Where(r => !deseados.Contains(r.InsumoId))
+            .ToList();
+
+        if (sobrantes.Count > 0)
+        {
+            Db.RecetasIngredientes.RemoveRange(sobrantes);
+        }
+
+        foreach (Receta_Ingrediente nueva in nuevas)
+        {
+            if (existentesPorInsumo.TryGetValue(nueva.InsumoId, out Receta_Ingrediente existente))
+            {
+                existente.Cantidad = nueva.Cantidad;
+            }
+            else
+            {
+                Db.RecetasIngredientes.Add(nueva);
+            }
+        }
+
         await Db.SaveChangesAsync();
 
         return Ok(await ListarReceta(id));

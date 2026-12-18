@@ -98,6 +98,9 @@ public class CafeteriaContext : DbContext
             e.Property(x => x.RazonSocial).HasColumnName("razon_social").HasMaxLength(255).IsRequired();
             e.Property(x => x.NumeroDocumento).HasColumnName("numero_documento").HasMaxLength(50).IsRequired();
             e.Property(x => x.TipoDocumento).HasColumnName("tipo_documento").HasMaxLength(50).IsRequired();
+            e.HasIndex(x => new { x.ClienteId, x.NumeroDocumento })
+                .IsUnique()
+                .HasDatabaseName("ux_datos_fiscales_cliente_documento");
             e.HasOne(x => x.Cliente)
                 .WithMany(c => c.DatosFiscales)
                 .HasForeignKey(x => x.ClienteId)

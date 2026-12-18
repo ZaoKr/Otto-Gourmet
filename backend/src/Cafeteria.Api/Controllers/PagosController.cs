@@ -275,7 +275,16 @@ public class PagosController : ControladorBase
                 Mensaje = "El pedido ya tiene un pago activo o fue actualizado por otra persona."
             });
         }
-        catch (Npgsql.PostgresException ex) when (ex.SqlState == "40001")
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == "40001" || ex.SqlState == "40P01")
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El pedido fue actualizado por otra persona. Vuelve a intentarlo."
+            });
+        }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
         {
             await transaccion.RollbackAsync();
 
