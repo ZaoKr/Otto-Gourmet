@@ -14,7 +14,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(bool? disponibles)
+    public async Task<ActionResult<List<MesaDto>>> Listar(bool? disponibles)
     {
         IQueryable<Mesa> consulta = Db.Mesas.AsNoTracking();
 
@@ -31,7 +31,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<MesaDto>> Obtener(int id)
     {
         Mesa mesa = await Db.Mesas.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
 
@@ -44,7 +44,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(MesaRequest request)
+    public async Task<ActionResult<MesaDto>> Crear(MesaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -60,24 +60,24 @@ public class MesasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de la mesa." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de la mesa." });
         }
 
         if (request.NumeroMesa < 1 || request.NumeroMesa > 999)
         {
-            return BadRequest(new { mensaje = "El número de mesa debe estar entre 1 y 999." });
+            return BadRequest(new MensajeDto { Mensaje = "El número de mesa debe estar entre 1 y 999." });
         }
 
         if (request.Capacidad < 1 || request.Capacidad > 50)
         {
-            return BadRequest(new { mensaje = "La capacidad debe estar entre 1 y 50 personas." });
+            return BadRequest(new MensajeDto { Mensaje = "La capacidad debe estar entre 1 y 50 personas." });
         }
 
         bool existe = await Db.Mesas.AnyAsync(m => m.Numero == request.NumeroMesa);
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe una mesa con ese número." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe una mesa con ese número." });
         }
 
         Mesa mesa = new Mesa
@@ -94,7 +94,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Editar(int id, MesaRequest request)
+    public async Task<ActionResult<MesaDto>> Editar(int id, MesaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -117,17 +117,17 @@ public class MesasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de la mesa." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de la mesa." });
         }
 
         if (request.NumeroMesa < 1 || request.NumeroMesa > 999)
         {
-            return BadRequest(new { mensaje = "El número de mesa debe estar entre 1 y 999." });
+            return BadRequest(new MensajeDto { Mensaje = "El número de mesa debe estar entre 1 y 999." });
         }
 
         if (request.Capacidad < 1 || request.Capacidad > 50)
         {
-            return BadRequest(new { mensaje = "La capacidad debe estar entre 1 y 50 personas." });
+            return BadRequest(new MensajeDto { Mensaje = "La capacidad debe estar entre 1 y 50 personas." });
         }
 
         bool existe = await Db.Mesas
@@ -135,7 +135,7 @@ public class MesasController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe otra mesa con ese número." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe otra mesa con ese número." });
         }
 
         mesa.Numero = request.NumeroMesa;
@@ -152,7 +152,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpPatch("{id}/estado")]
-    public async Task<IActionResult> CambiarEstado(int id, EstadoMesaRequest request)
+    public async Task<ActionResult<MesaDto>> CambiarEstado(int id, EstadoMesaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -175,7 +175,7 @@ public class MesasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Falta indicar el estado de la mesa." });
+            return BadRequest(new MensajeDto { Mensaje = "Falta indicar el estado de la mesa." });
         }
 
         mesa.Estado = request.Estado;
@@ -185,7 +185,7 @@ public class MesasController : ControladorBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<ActionResult<MensajeDto>> Eliminar(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -211,9 +211,7 @@ public class MesasController : ControladorBase
 
         if (tienePedidos || tieneReservas)
         {
-            return Conflict(new
-            {
-                mensaje = "No puedes borrar la mesa porque tiene pedidos o reservas asociados. " +
+            return Conflict(new MensajeDto { Mensaje = "No puedes borrar la mesa porque tiene pedidos o reservas asociados. " +
                           "Márcala como no disponible."
             });
         }
@@ -221,6 +219,6 @@ public class MesasController : ControladorBase
         Db.Mesas.Remove(mesa);
         await Db.SaveChangesAsync();
 
-        return Ok(new { mensaje = "Mesa eliminada." });
+        return Ok(new MensajeDto { Mensaje = "Mesa eliminada." });
     }
 }

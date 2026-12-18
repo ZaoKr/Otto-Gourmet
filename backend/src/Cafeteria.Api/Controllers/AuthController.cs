@@ -18,11 +18,11 @@ public class AuthController : ControladorBase
     }
 
     [HttpPost("registro")]
-    public async Task<IActionResult> Registro(RegistroRequest request)
+    public async Task<ActionResult<SesionDto>> Registro(RegistroRequest request)
     {
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de registro." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de registro." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
@@ -32,22 +32,22 @@ public class AuthController : ControladorBase
 
         if (nombre.Length < 2)
         {
-            return BadRequest(new { mensaje = "Escribe tu nombre." });
+            return BadRequest(new MensajeDto { Mensaje = "Escribe tu nombre." });
         }
 
         if (nombre.Length > 255 || apellido.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre o el apellido son demasiado largos." });
+            return BadRequest(new MensajeDto { Mensaje = "El nombre o el apellido son demasiado largos." });
         }
 
         if (!email.Contains("@") || !email.Contains(".") || email.Length > 255)
         {
-            return BadRequest(new { mensaje = "Escribe un correo válido." });
+            return BadRequest(new MensajeDto { Mensaje = "Escribe un correo válido." });
         }
 
         if (password.Length < 6)
         {
-            return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres." });
+            return BadRequest(new MensajeDto { Mensaje = "La contraseña debe tener al menos 6 caracteres." });
         }
 
         if (request.GeneroId.HasValue)
@@ -56,7 +56,7 @@ public class AuthController : ControladorBase
 
             if (!generoExiste)
             {
-                return BadRequest(new { mensaje = "El género seleccionado no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "El género seleccionado no existe." });
             }
         }
 
@@ -64,7 +64,7 @@ public class AuthController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe una cuenta con ese correo." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe una cuenta con ese correo." });
         }
 
         Usuario usuario = new Usuario
@@ -93,11 +93,11 @@ public class AuthController : ControladorBase
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request)
+    public async Task<ActionResult<SesionDto>> Login(LoginRequest request)
     {
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de inicio de sesión." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de inicio de sesión." });
         }
 
         string email = (request.Email ?? "").Trim().ToLowerInvariant();
@@ -112,7 +112,7 @@ public class AuthController : ControladorBase
 
         if (usuario == null || string.IsNullOrWhiteSpace(usuario.PasswordHash))
         {
-            return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+            return Unauthorized(new MensajeDto { Mensaje = "Correo o contraseña incorrectos." });
         }
 
         PasswordVerificationResult resultado =
@@ -120,7 +120,7 @@ public class AuthController : ControladorBase
 
         if (resultado == PasswordVerificationResult.Failed)
         {
-            return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+            return Unauthorized(new MensajeDto { Mensaje = "Correo o contraseña incorrectos." });
         }
 
         if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
@@ -147,7 +147,7 @@ public class AuthController : ControladorBase
     }
 
     [HttpGet("yo")]
-    public IActionResult Yo()
+    public ActionResult<UsuarioDto> Yo()
     {
         Usuario usuario = UsuarioActual();
 
@@ -160,13 +160,13 @@ public class AuthController : ControladorBase
     }
 
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout()
+    public async Task<ActionResult<MensajeDto>> Logout()
     {
         string autorizacion = Request.Headers.Authorization.ToString();
 
         if (!autorizacion.StartsWith("Bearer "))
         {
-            return Ok(new { mensaje = "Sesión cerrada." });
+            return Ok(new MensajeDto { Mensaje = "Sesión cerrada." });
         }
 
         string token = autorizacion.Substring("Bearer ".Length).Trim();
@@ -179,7 +179,7 @@ public class AuthController : ControladorBase
             await Db.SaveChangesAsync();
         }
 
-        return Ok(new { mensaje = "Sesión cerrada." });
+        return Ok(new MensajeDto { Mensaje = "Sesión cerrada." });
     }
 
     private static Sesion CrearSesion(Usuario usuario, DateTime ahora)

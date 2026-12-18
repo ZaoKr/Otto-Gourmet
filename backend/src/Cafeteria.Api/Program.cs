@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,13 +20,66 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
-        string mensaje = context.ModelState.Values
-            .SelectMany(valor => valor.Errors)
-            .Select(error => error.ErrorMessage)
-            .FirstOrDefault(texto => !string.IsNullOrWhiteSpace(texto))
-            ?? "Los datos enviados no son válidos.";
+        string mensaje = null;
 
-        return new BadRequestObjectResult(new { mensaje });
+        foreach (var entrada in context.ModelState)
+        {
+            foreach (var error in entrada.Value.Errors)
+            {
+                string texto = error.ErrorMessage;
+
+                bool esErrorTecnico =
+                    error.Exception != null ||
+                    entrada.Key == "$" ||
+                    entrada.Key.StartsWith("$.") ||
+                    string.IsNullOrWhiteSpace(texto) ||
+                    texto.Contains("JSON", StringComparison.OrdinalIgnoreCase) ||
+                    texto.Contains("Path:", StringComparison.OrdinalIgnoreCase) ||
+                    texto.Contains("could not be converted", StringComparison.OrdinalIgnoreCase) ||
+                    texto.Contains("is not valid", StringComparison.OrdinalIgnoreCase);
+
+                if (esErrorTecnico)
+                {
+                    string campo = "";
+
+                    if (entrada.Key.StartsWith("$."))
+                    {
+                        campo = entrada.Key.Substring(2).Trim();
+                    }
+                    else if (!string.IsNullOrWhiteSpace(entrada.Key) && entrada.Key != "$")
+                    {
+                        campo = entrada.Key.Trim();
+                    }
+
+                    if (campo.Length > 0)
+                    {
+                        mensaje = "El valor de '" + campo + "' no es válido. Revisa el formato de los datos.";
+                    }
+                    else
+                    {
+                        mensaje = "El formato de los datos enviados no es válido. Revisa el JSON y los tipos de cada campo.";
+                    }
+                }
+                else
+                {
+                    mensaje = texto;
+                }
+
+                break;
+            }
+
+            if (mensaje != null)
+            {
+                break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(mensaje))
+        {
+            mensaje = "Los datos enviados no son válidos.";
+        }
+
+        return new BadRequestObjectResult(new MensajeDto { Mensaje = mensaje });
     };
 });
 

@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -75,46 +76,36 @@ public abstract class ControladorBase : ControllerBase
 
     protected static bool EsPersonal(Usuario usuario)
     {
-        return EsAdmin(usuario) || EsEmpleado(usuario);
+        return EsAdmin(usuario) || EsEmpleado(usuario) || TieneRol(usuario, "mesero", "cajero");
     }
 
     protected static string RolDe(Usuario usuario)
     {
-        if (EsAdmin(usuario))
-        {
-            return "admin";
-        }
-
-        if (EsEmpleado(usuario))
-        {
-            return "empleado";
-        }
-
-        return "cliente";
+        return Mapeos.RolDe(usuario);
     }
 
-    protected IActionResult ErrorNoAutorizado()
+    protected ActionResult ErrorNoAutorizado()
     {
-        return StatusCode(401, new { mensaje = "Debes iniciar sesión." });
+        return StatusCode(401, new MensajeDto { Mensaje = "Debes iniciar sesión." });
     }
 
-    protected IActionResult ErrorSoloAdmin()
+    protected ActionResult ErrorSoloAdmin()
     {
-        return StatusCode(403, new { mensaje = "Solo el administrador puede hacer esto." });
+        return StatusCode(403, new MensajeDto { Mensaje = "Solo el administrador puede hacer esto." });
     }
 
-    protected IActionResult ErrorSoloEmpleado()
+    protected ActionResult ErrorSoloEmpleado()
     {
-        return StatusCode(403, new { mensaje = "Solo el personal del restaurante puede hacer esto." });
+        return StatusCode(403, new MensajeDto { Mensaje = "Solo el personal del restaurante puede hacer esto." });
     }
 
-    protected IActionResult ErrorProhibido(string mensaje)
+    protected ActionResult ErrorProhibido(string mensaje)
     {
-        return StatusCode(403, new { mensaje });
+        return StatusCode(403, new MensajeDto { Mensaje = mensaje });
     }
 
-    protected IActionResult NoEncontrado(string mensaje)
+    protected ActionResult NoEncontrado(string mensaje)
     {
-        return NotFound(new { mensaje });
+        return NotFound(new MensajeDto { Mensaje = mensaje });
     }
 }

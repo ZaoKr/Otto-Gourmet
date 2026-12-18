@@ -14,7 +14,7 @@ public class PagosController : ControladorBase
     }
 
     [HttpGet("metodos")]
-    public async Task<IActionResult> Metodos()
+    public async Task<ActionResult<List<MetodoPagoDto>>> Metodos()
     {
         Usuario usuario = UsuarioActual();
 
@@ -38,7 +38,7 @@ public class PagosController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(int? pedidoId)
+    public async Task<ActionResult<List<PagoDto>>> Listar(int? pedidoId)
     {
         Usuario usuario = UsuarioActual();
 
@@ -68,7 +68,7 @@ public class PagosController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<PagoDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -93,7 +93,7 @@ public class PagosController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(PagoRequest request)
+    public async Task<ActionResult<PagoDto>> Crear(PagoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -109,12 +109,12 @@ public class PagosController : ControladorBase
 
         if (request == null || request.PedidoId <= 0)
         {
-            return BadRequest(new { mensaje = "Falta indicar el pedido." });
+            return BadRequest(new MensajeDto { Mensaje = "Falta indicar el pedido." });
         }
 
         if (request.Detalles == null || request.Detalles.Count == 0)
         {
-            return BadRequest(new { mensaje = "El pago debe tener al menos un detalle." });
+            return BadRequest(new MensajeDto { Mensaje = "El pago debe tener al menos un detalle." });
         }
 
         Pedido pedido = await Db.Pedidos
@@ -130,7 +130,7 @@ public class PagosController : ControladorBase
 
         if (pedido.Estado?.Nombre == "Cancelado")
         {
-            return BadRequest(new { mensaje = "No se puede pagar un pedido cancelado." });
+            return BadRequest(new MensajeDto { Mensaje = "No se puede pagar un pedido cancelado." });
         }
 
         decimal pagado = pedido.Pagos
@@ -141,7 +141,7 @@ public class PagosController : ControladorBase
 
         if (saldo <= 0)
         {
-            return Conflict(new { mensaje = "El pedido ya está pagado." });
+            return Conflict(new MensajeDto { Mensaje = "El pedido ya está pagado." });
         }
 
         CajaTurno caja;
@@ -153,12 +153,12 @@ public class PagosController : ControladorBase
 
             if (caja == null)
             {
-                return BadRequest(new { mensaje = "La caja indicada no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "La caja indicada no existe." });
             }
 
             if (!caja.Estado)
             {
-                return BadRequest(new { mensaje = "La caja indicada está cerrada." });
+                return BadRequest(new MensajeDto { Mensaje = "La caja indicada está cerrada." });
             }
 
             if (!EsAdmin(usuario) && caja.EmpleadoId != usuario.Id)
@@ -173,7 +173,7 @@ public class PagosController : ControladorBase
 
             if (caja == null)
             {
-                return BadRequest(new { mensaje = "Abre una caja antes de registrar el pago." });
+                return BadRequest(new MensajeDto { Mensaje = "Abre una caja antes de registrar el pago." });
             }
         }
 
@@ -185,19 +185,19 @@ public class PagosController : ControladorBase
         {
             if (item.Monto <= 0)
             {
-                return BadRequest(new { mensaje = "Cada monto debe ser mayor a cero." });
+                return BadRequest(new MensajeDto { Mensaje = "Cada monto debe ser mayor a cero." });
             }
 
             if (!metodosAgregados.Add(item.MetodoPagoId))
             {
-                return BadRequest(new { mensaje = "No repitas el mismo método de pago." });
+                return BadRequest(new MensajeDto { Mensaje = "No repitas el mismo método de pago." });
             }
 
             MetodoPago metodo = await Db.MetodosPago.FindAsync(item.MetodoPagoId);
 
             if (metodo == null)
             {
-                return BadRequest(new { mensaje = "Uno de los métodos de pago no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "Uno de los métodos de pago no existe." });
             }
 
             decimal monto = Math.Round(item.Monto, 2);
@@ -217,10 +217,16 @@ public class PagosController : ControladorBase
 
         if (total != saldo)
         {
-            return BadRequest(new
-            {
-                mensaje = "El total del pago (" + total + ") debe ser igual al saldo pendiente (" + saldo + ")."
+            return BadRequest(new MensajeDto { Mensaje = "El total del pago (" + total + ") debe ser igual al saldo pendiente (" + saldo + ")."
             });
+        }
+
+        EstadoPedido estadoPagado = await Db.EstadosPedido
+            .FirstOrDefaultAsync(e => e.Nombre == "Pagado");
+
+        if (estadoPagado == null)
+        {
+            return StatusCode(500, new MensajeDto { Mensaje = "Falta el estado Pagado en la base de datos." });
         }
 
         Pago pago = new Pago
@@ -231,6 +237,9 @@ public class PagosController : ControladorBase
             Estado = true,
             DetallePagos = detalles
         };
+
+        pedido.IdEstado = estadoPagado.Id;
+        pedido.Estado = estadoPagado;
 
         Db.Pagos.Add(pago);
         await Db.SaveChangesAsync();
@@ -243,7 +252,7 @@ public class PagosController : ControladorBase
     }
 
     [HttpPatch("{id}/anular")]
-    public async Task<IActionResult> Anular(int id)
+    public async Task<ActionResult<PagoDto>> Anular(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -266,7 +275,15 @@ public class PagosController : ControladorBase
 
         if (!pago.Estado)
         {
-            return BadRequest(new { mensaje = "El pago ya está anulado." });
+            return BadRequest(new MensajeDto { Mensaje = "El pago ya está anulado." });
+        }
+
+        EstadoPedido estadoPendiente = await Db.EstadosPedido
+            .FirstOrDefaultAsync(e => e.Nombre == "Pendiente");
+
+        if (estadoPendiente == null)
+        {
+            return StatusCode(500, new MensajeDto { Mensaje = "Falta el estado Pendiente en la base de datos." });
         }
 
         pago.Estado = false;
@@ -274,6 +291,12 @@ public class PagosController : ControladorBase
         if (pago.Factura != null)
         {
             pago.Factura.Estado = false;
+        }
+
+        if (pago.Pedido != null)
+        {
+            pago.Pedido.IdEstado = estadoPendiente.Id;
+            pago.Pedido.Estado = estadoPendiente;
         }
 
         await Db.SaveChangesAsync();

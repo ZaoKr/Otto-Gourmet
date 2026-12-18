@@ -11,21 +11,51 @@ public static class Mapeos
             return "";
         }
 
-        if (usuario.Empleado?.EmpleadoRoles != null &&
-            usuario.Empleado.EmpleadoRoles.Any(er =>
+        if (usuario.Empleado != null)
+        {
+            string rolEmpleado = RolDeEmpleado(usuario.Empleado);
+
+            if (rolEmpleado != "cliente")
+            {
+                return rolEmpleado;
+            }
+        }
+
+        return "cliente";
+    }
+
+    private static string RolDeEmpleado(Empleado empleado)
+    {
+        if (empleado == null || !empleado.Estado || empleado.EmpleadoRoles == null)
+        {
+            return "cliente";
+        }
+
+        List<string> roles = empleado.EmpleadoRoles
+            .Where(er =>
                 er.Rol != null &&
                 er.Rol.Estado &&
-                string.Equals(er.Rol.Nombre, "admin", StringComparison.OrdinalIgnoreCase)))
+                !string.IsNullOrWhiteSpace(er.Rol.Nombre))
+            .Select(er => er.Rol.Nombre.Trim().ToLowerInvariant())
+            .Distinct()
+            .ToList();
+
+        if (roles.Contains("admin"))
         {
             return "admin";
         }
 
-        if (usuario.Empleado != null && usuario.Empleado.Estado)
+        if (roles.Contains("mesero"))
         {
-            return "empleado";
+            return "mesero";
         }
 
-        return "cliente";
+        if (roles.Contains("cajero"))
+        {
+            return "cajero";
+        }
+
+        return roles.Count > 0 ? roles[0] : "cliente";
     }
 
     public static UsuarioDto ToDto(this Usuario usuario)
@@ -108,13 +138,7 @@ public static class Mapeos
             return null;
         }
 
-        bool esAdmin = empleado.EmpleadoRoles != null &&
-            empleado.EmpleadoRoles.Any(er =>
-                er.Rol != null &&
-                er.Rol.Estado &&
-                string.Equals(er.Rol.Nombre, "admin", StringComparison.OrdinalIgnoreCase));
-
-        string rol = esAdmin ? "admin" : "empleado";
+        string rol = RolDeEmpleado(empleado);
 
         return new EmpleadoDto
         {
@@ -278,13 +302,7 @@ public static class Mapeos
         }
         else if (pedido.Mesero?.User != null)
         {
-            bool esAdmin = pedido.Mesero.EmpleadoRoles != null &&
-                pedido.Mesero.EmpleadoRoles.Any(er =>
-                    er.Rol != null &&
-                    er.Rol.Estado &&
-                    string.Equals(er.Rol.Nombre, "admin", StringComparison.OrdinalIgnoreCase));
-
-            usuario = pedido.Mesero.User.ToResumenDto(esAdmin ? "admin" : "empleado");
+            usuario = pedido.Mesero.User.ToResumenDto(RolDeEmpleado(pedido.Mesero));
         }
 
         string metodoPago = pedido.MetodoPago ?? "";
@@ -340,7 +358,7 @@ public static class Mapeos
 
         return new PedidoItemDto
         {
-            Id = item.IdProducto,
+            Id = item.Id,
             PedidoId = item.IdPedido,
             ProductoId = item.IdProducto,
             Producto = item.Producto?.ToDto(),

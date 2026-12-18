@@ -103,6 +103,7 @@ public static class DatosIniciales
             ("EnPreparacion", "Pedido en preparación"),
             ("Listo", "Pedido listo para entregar"),
             ("Entregado", "Pedido entregado al cliente"),
+            ("Pagado", "Pedido pagado"),
             ("Cancelado", "Pedido cancelado")
         };
 

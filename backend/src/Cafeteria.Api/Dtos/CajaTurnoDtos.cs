@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Cafeteria.Api.Dtos;
 
 public class CajaTurnoDto
@@ -16,10 +18,12 @@ public class CajaTurnoDto
 
 public class AbrirCajaRequest
 {
+    [Range(0, double.MaxValue, ErrorMessage = "El monto inicial no puede ser negativo.")]
     public decimal MontoInicial { get; set; }
 }
 
 public class CerrarCajaRequest
 {
+    [Range(0, double.MaxValue, ErrorMessage = "El monto final no puede ser negativo.")]
     public decimal MontoFinalDeclarado { get; set; }
 }

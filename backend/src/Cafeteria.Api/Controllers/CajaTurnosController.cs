@@ -14,7 +14,7 @@ public class CajaTurnosController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(string estado, DateTime? desde, DateTime? hasta)
+    public async Task<ActionResult<List<CajaTurnoDto>>> Listar(string estado, DateTime? desde, DateTime? hasta)
     {
         Usuario usuario = UsuarioActual();
 
@@ -41,7 +41,7 @@ public class CajaTurnosController : ControladorBase
 
             if (estadoNormalizado != "Abierta" && estadoNormalizado != "Cerrada")
             {
-                return BadRequest(new { mensaje = "El estado debe ser Abierta o Cerrada." });
+                return BadRequest(new MensajeDto { Mensaje = "El estado debe ser Abierta o Cerrada." });
             }
 
             bool abierta = estadoNormalizado == "Abierta";
@@ -67,7 +67,7 @@ public class CajaTurnosController : ControladorBase
     }
 
     [HttpGet("abierto")]
-    public async Task<IActionResult> Abierto()
+    public async Task<ActionResult<CajaTurnoDto>> Abierto()
     {
         Usuario usuario = UsuarioActual();
 
@@ -86,14 +86,14 @@ public class CajaTurnosController : ControladorBase
 
         if (caja == null)
         {
-            return NoEncontrado("No tienes una caja abierta.");
+            return Ok(null);
         }
 
         return Ok(caja.ToDto());
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<CajaTurnoDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -123,7 +123,7 @@ public class CajaTurnosController : ControladorBase
     }
 
     [HttpPost("abrir")]
-    public async Task<IActionResult> Abrir(AbrirCajaRequest request)
+    public async Task<ActionResult<CajaTurnoDto>> Abrir(AbrirCajaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -139,7 +139,7 @@ public class CajaTurnosController : ControladorBase
 
         if (request == null || request.MontoInicial < 0)
         {
-            return BadRequest(new { mensaje = "El monto inicial no puede ser negativo." });
+            return BadRequest(new MensajeDto { Mensaje = "El monto inicial no puede ser negativo." });
         }
 
         bool yaAbierta = await Db.CajasTurnos
@@ -147,7 +147,7 @@ public class CajaTurnosController : ControladorBase
 
         if (yaAbierta)
         {
-            return Conflict(new { mensaje = "Ya tienes una caja abierta." });
+            return Conflict(new MensajeDto { Mensaje = "Ya tienes una caja abierta." });
         }
 
         CajaTurno caja = new CajaTurno
@@ -169,7 +169,7 @@ public class CajaTurnosController : ControladorBase
     }
 
     [HttpPatch("{id}/cerrar")]
-    public async Task<IActionResult> Cerrar(int id, CerrarCajaRequest request)
+    public async Task<ActionResult<CajaTurnoDto>> Cerrar(int id, CerrarCajaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -197,12 +197,12 @@ public class CajaTurnosController : ControladorBase
 
         if (!caja.Estado)
         {
-            return BadRequest(new { mensaje = "La caja ya está cerrada." });
+            return BadRequest(new MensajeDto { Mensaje = "La caja ya está cerrada." });
         }
 
         if (request == null || request.MontoFinalDeclarado < 0)
         {
-            return BadRequest(new { mensaje = "El monto final no puede ser negativo." });
+            return BadRequest(new MensajeDto { Mensaje = "El monto final no puede ser negativo." });
         }
 
         caja.FechaCierre = Reloj.Ahora();

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Cafeteria.Api.Dtos;
 
 public class MovimientoInventarioDto
@@ -16,8 +18,15 @@ public class MovimientoInventarioDto
 
 public class MovimientoInventarioRequest
 {
+    [Range(1, int.MaxValue, ErrorMessage = "El insumo no existe.")]
     public int InsumoId { get; set; }
+
+    [Required(ErrorMessage = "El tipo debe ser Entrada, Salida o Ajuste.")]
+    [StringLength(20, ErrorMessage = "El tipo debe ser Entrada, Salida o Ajuste.")]
     public string TipoMovimiento { get; set; } = "";
+
     public decimal Cantidad { get; set; }
+
+    [StringLength(255, ErrorMessage = "El motivo es demasiado largo.")]
     public string Motivo { get; set; } = "";
 }

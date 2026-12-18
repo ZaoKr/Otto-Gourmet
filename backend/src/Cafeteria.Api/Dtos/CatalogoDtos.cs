@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Cafeteria.Api.Dtos;
 
 public class GeneroDto
@@ -47,7 +49,12 @@ public class CategoriaDto
 
 public class CategoriaRequest
 {
+    [Required(ErrorMessage = "El nombre debe tener entre 2 y 255 letras.")]
+    [StringLength(255, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 255 letras.")]
     public string Nombre { get; set; } = "";
+
+    [StringLength(255, ErrorMessage = "La descripción es demasiado larga.")]
     public string Descripcion { get; set; }
+
     public bool? Estado { get; set; }
 }

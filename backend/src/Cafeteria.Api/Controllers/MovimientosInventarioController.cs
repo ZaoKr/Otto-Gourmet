@@ -14,7 +14,7 @@ public class MovimientosInventarioController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(
+    public async Task<ActionResult<List<MovimientoInventarioDto>>> Listar(
         int? insumoId,
         string tipo,
         DateTime? desde,
@@ -48,7 +48,7 @@ public class MovimientosInventarioController : ControladorBase
 
             if (tipoNormalizado == null)
             {
-                return BadRequest(new { mensaje = "El tipo debe ser Entrada, Salida o Ajuste." });
+                return BadRequest(new MensajeDto { Mensaje = "El tipo debe ser Entrada, Salida o Ajuste." });
             }
 
             consulta = consulta.Where(m => m.TipoMovimiento == tipoNormalizado);
@@ -75,7 +75,7 @@ public class MovimientosInventarioController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<MovimientoInventarioDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -104,7 +104,7 @@ public class MovimientosInventarioController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(MovimientoInventarioRequest request)
+    public async Task<ActionResult<MovimientoInventarioDto>> Crear(MovimientoInventarioRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -120,31 +120,31 @@ public class MovimientosInventarioController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos del movimiento." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos del movimiento." });
         }
 
         string tipo = NormalizarTipo(request.TipoMovimiento);
 
         if (tipo == null)
         {
-            return BadRequest(new { mensaje = "El tipo debe ser Entrada, Salida o Ajuste." });
+            return BadRequest(new MensajeDto { Mensaje = "El tipo debe ser Entrada, Salida o Ajuste." });
         }
 
         decimal cantidad = Math.Round(request.Cantidad, 3);
 
         if (tipo == "Entrada" && cantidad <= 0)
         {
-            return BadRequest(new { mensaje = "La cantidad de entrada debe ser mayor a cero." });
+            return BadRequest(new MensajeDto { Mensaje = "La cantidad de entrada debe ser mayor a cero." });
         }
 
         if (tipo == "Salida" && cantidad <= 0)
         {
-            return BadRequest(new { mensaje = "La cantidad de salida debe ser mayor a cero." });
+            return BadRequest(new MensajeDto { Mensaje = "La cantidad de salida debe ser mayor a cero." });
         }
 
         if (tipo == "Ajuste" && cantidad == 0)
         {
-            return BadRequest(new { mensaje = "El ajuste no puede ser cero." });
+            return BadRequest(new MensajeDto { Mensaje = "El ajuste no puede ser cero." });
         }
 
         Insumo insumo = await Db.Insumos
@@ -154,29 +154,25 @@ public class MovimientosInventarioController : ControladorBase
 
         if (insumo == null)
         {
-            return BadRequest(new { mensaje = "El insumo no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "El insumo no existe." });
         }
 
         if (!insumo.Estado)
         {
-            return BadRequest(new { mensaje = "El insumo está inactivo." });
+            return BadRequest(new MensajeDto { Mensaje = "El insumo está inactivo." });
         }
 
         decimal stockActual = insumo.CalcularStock();
 
         if (tipo == "Salida" && cantidad > stockActual)
         {
-            return BadRequest(new
-            {
-                mensaje = "No hay stock suficiente. Stock actual: " + stockActual + "."
+            return BadRequest(new MensajeDto { Mensaje = "No hay stock suficiente. Stock actual: " + stockActual + "."
             });
         }
 
         if (tipo == "Ajuste" && stockActual + cantidad < 0)
         {
-            return BadRequest(new
-            {
-                mensaje = "El ajuste dejaría el stock en negativo. Stock actual: " + stockActual + "."
+            return BadRequest(new MensajeDto { Mensaje = "El ajuste dejaría el stock en negativo. Stock actual: " + stockActual + "."
             });
         }
 
@@ -184,7 +180,7 @@ public class MovimientosInventarioController : ControladorBase
 
         if (motivo.Length > 255)
         {
-            return BadRequest(new { mensaje = "El motivo es demasiado largo." });
+            return BadRequest(new MensajeDto { Mensaje = "El motivo es demasiado largo." });
         }
 
         MovimientoInventario movimiento = new MovimientoInventario

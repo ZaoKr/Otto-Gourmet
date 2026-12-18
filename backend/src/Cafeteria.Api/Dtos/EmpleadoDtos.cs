@@ -14,3 +14,8 @@ public class EmpleadoRolDto
     public int RolId { get; set; }
     public string Rol { get; set; } = "";
 }
+
+public class EmpleadoRolesRequest
+{
+    public List<int> RolIds { get; set; } = new();
+}

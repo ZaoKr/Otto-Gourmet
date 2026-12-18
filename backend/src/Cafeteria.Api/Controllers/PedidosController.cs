@@ -15,6 +15,7 @@ public class PedidosController : ControladorBase
         "EnPreparacion",
         "Listo",
         "Entregado",
+        "Pagado",
         "Cancelado"
     };
 
@@ -25,15 +26,23 @@ public class PedidosController : ControladorBase
             { "EnPreparacion", new[] { "Listo", "Cancelado" } },
             { "Listo", new[] { "Entregado", "Cancelado" } },
             { "Entregado", new string[0] },
+            { "Pagado", new string[0] },
             { "Cancelado", new string[0] }
         };
+
+    private static readonly string[] EstadosQueLiberanMesa =
+    {
+        "Cancelado",
+        "Entregado",
+        "Pagado"
+    };
 
     public PedidosController(CafeteriaContext db) : base(db)
     {
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(string estado)
+    public async Task<ActionResult<List<PedidoDto>>> Listar(string estado)
     {
         Usuario usuario = UsuarioActual();
 
@@ -52,7 +61,7 @@ public class PedidosController : ControladorBase
 
             if (estadoFiltro == null)
             {
-                return BadRequest(new { mensaje = "Ese estado no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "Ese estado no existe." });
             }
         }
 
@@ -77,7 +86,7 @@ public class PedidosController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<PedidoDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -102,7 +111,7 @@ public class PedidosController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(PedidoRequest request)
+    public async Task<ActionResult<PedidoDto>> Crear(PedidoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -113,24 +122,46 @@ public class PedidosController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos del pedido." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos del pedido." });
         }
 
         if (request.Items == null || request.Items.Count == 0)
         {
-            return BadRequest(new { mensaje = "El pedido debe tener al menos un producto." });
+            return BadRequest(new MensajeDto { Mensaje = "El pedido debe tener al menos un producto." });
         }
 
         string tipo = (request.Tipo ?? "").Trim();
 
         if (tipo != "ParaLlevar" && tipo != "Mesa")
         {
-            return BadRequest(new { mensaje = "El tipo debe ser ParaLlevar o Mesa." });
+            return BadRequest(new MensajeDto { Mensaje = "El tipo debe ser ParaLlevar o Mesa." });
         }
 
-        if (tipo == "Mesa" && (!request.NumeroMesa.HasValue || request.NumeroMesa.Value < 1))
+        List<int> numerosMesa = new List<int>();
+
+        if (request.NumerosMesa != null)
         {
-            return BadRequest(new { mensaje = "Escribe el número de mesa." });
+            numerosMesa.AddRange(request.NumerosMesa);
+        }
+
+        if (request.NumeroMesa.HasValue)
+        {
+            numerosMesa.Add(request.NumeroMesa.Value);
+        }
+
+        numerosMesa = numerosMesa.Distinct().ToList();
+
+        if (tipo == "Mesa")
+        {
+            if (numerosMesa.Count == 0)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "Escribe el número de mesa." });
+            }
+
+            if (numerosMesa.Any(n => n < 1))
+            {
+                return BadRequest(new MensajeDto { Mensaje = "Escribe un número de mesa válido." });
+            }
         }
 
         string metodoPago = (request.MetodoPago ?? "").Trim();
@@ -145,7 +176,7 @@ public class PedidosController : ControladorBase
 
         if (metodo == null)
         {
-            return BadRequest(new { mensaje = "Ese método de pago no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "Ese método de pago no existe." });
         }
 
         metodoPago = metodo.Nombre;
@@ -154,7 +185,7 @@ public class PedidosController : ControladorBase
 
         if (notas.Length > 255)
         {
-            return BadRequest(new { mensaje = "Las observaciones son demasiado largas." });
+            return BadRequest(new MensajeDto { Mensaje = "Las observaciones son demasiado largas." });
         }
 
         EstadoPedido estadoPendiente = await Db.EstadosPedido
@@ -162,7 +193,7 @@ public class PedidosController : ControladorBase
 
         if (estadoPendiente == null)
         {
-            return StatusCode(500, new { mensaje = "Falta el estado Pendiente en la base de datos." });
+            return StatusCode(500, new MensajeDto { Mensaje = "Falta el estado Pendiente en la base de datos." });
         }
 
         int? clienteId = null;
@@ -181,21 +212,30 @@ public class PedidosController : ControladorBase
             return ErrorProhibido("Tu usuario no tiene perfil de cliente ni de empleado.");
         }
 
-        Mesa mesa = null;
+        List<Mesa> mesas = new List<Mesa>();
 
         if (tipo == "Mesa")
         {
-            int numeroMesa = request.NumeroMesa.Value;
-            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
-
-            if (mesa == null)
+            foreach (int numeroMesa in numerosMesa)
             {
-                return BadRequest(new { mensaje = "La mesa no existe." });
-            }
+                Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
 
-            if (!mesa.Estado)
-            {
-                return BadRequest(new { mensaje = "La mesa no está disponible." });
+                if (mesa == null)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
+                }
+
+                if (!mesa.Estado)
+                {
+                    return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
+                }
+
+                if (await MesaOcupada(mesa.Id))
+                {
+                    return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
+                }
+
+                mesas.Add(mesa);
             }
         }
 
@@ -213,7 +253,7 @@ public class PedidosController : ControladorBase
             MetodoPago = metodoPago
         };
 
-        if (mesa != null)
+        foreach (Mesa mesa in mesas)
         {
             pedido.PedidoMesas.Add(new PedidoMesa { Mesa = mesa });
         }
@@ -225,12 +265,12 @@ public class PedidosController : ControladorBase
         {
             if (item.Cantidad < 1 || item.Cantidad > 20)
             {
-                return BadRequest(new { mensaje = "La cantidad debe estar entre 1 y 20." });
+                return BadRequest(new MensajeDto { Mensaje = "La cantidad debe estar entre 1 y 20." });
             }
 
             if (!productosAgregados.Add(item.ProductoId))
             {
-                return BadRequest(new { mensaje = "No repitas el mismo producto en el pedido." });
+                return BadRequest(new MensajeDto { Mensaje = "No repitas el mismo producto en el pedido." });
             }
 
             Producto producto = await Db.Productos
@@ -238,14 +278,12 @@ public class PedidosController : ControladorBase
 
             if (producto == null)
             {
-                return BadRequest(new { mensaje = "Uno de los productos no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "Uno de los productos no existe." });
             }
 
             if (!producto.Disponible)
             {
-                return BadRequest(new
-                {
-                    mensaje = "El producto '" + producto.Nombre + "' no está disponible."
+                return BadRequest(new MensajeDto { Mensaje = "El producto '" + producto.Nombre + "' no está disponible."
                 });
             }
 
@@ -253,7 +291,7 @@ public class PedidosController : ControladorBase
 
             if (notasItem.Length > 150)
             {
-                return BadRequest(new { mensaje = "Una nota de producto es demasiado larga." });
+                return BadRequest(new MensajeDto { Mensaje = "Una nota de producto es demasiado larga." });
             }
 
             PedidoItem linea = new PedidoItem
@@ -288,7 +326,7 @@ public class PedidosController : ControladorBase
     }
 
     [HttpPatch("{id}/estado")]
-    public async Task<IActionResult> CambiarEstado(int id, EstadoRequest request)
+    public async Task<ActionResult<PedidoDto>> CambiarEstado(int id, EstadoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -299,14 +337,14 @@ public class PedidosController : ControladorBase
 
         if (request == null || string.IsNullOrWhiteSpace(request.Estado))
         {
-            return BadRequest(new { mensaje = "Escribe el nuevo estado." });
+            return BadRequest(new MensajeDto { Mensaje = "Escribe el nuevo estado." });
         }
 
         string nuevoEstado = request.Estado.Trim();
 
         if (!EstadosValidos.Contains(nuevoEstado))
         {
-            return BadRequest(new { mensaje = "Ese estado no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "Ese estado no existe." });
         }
 
         Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
@@ -338,14 +376,12 @@ public class PedidosController : ControladorBase
 
         if (!CambiosPermitidos.TryGetValue(estadoActual, out string[] permitidos))
         {
-            return BadRequest(new { mensaje = "El pedido tiene un estado desconocido." });
+            return BadRequest(new MensajeDto { Mensaje = "El pedido tiene un estado desconocido." });
         }
 
         if (!permitidos.Contains(nuevoEstado))
         {
-            return BadRequest(new
-            {
-                mensaje = "No se puede pasar de " + estadoActual + " a " + nuevoEstado + "."
+            return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + estadoActual + " a " + nuevoEstado + "."
             });
         }
 
@@ -354,7 +390,7 @@ public class PedidosController : ControladorBase
 
         if (estadoNuevo == null)
         {
-            return BadRequest(new { mensaje = "Ese estado no está configurado en la base de datos." });
+            return BadRequest(new MensajeDto { Mensaje = "Ese estado no está configurado en la base de datos." });
         }
 
         pedido.IdEstado = estadoNuevo.Id;
@@ -365,7 +401,7 @@ public class PedidosController : ControladorBase
     }
 
     [HttpPatch("{id}/mesa")]
-    public async Task<IActionResult> AsignarMesa(int id, AsignarMesaRequest request)
+    public async Task<ActionResult<PedidoDto>> AsignarMesa(int id, AsignarMesaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -381,7 +417,7 @@ public class PedidosController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Falta indicar la mesa." });
+            return BadRequest(new MensajeDto { Mensaje = "Falta indicar la mesa." });
         }
 
         Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
@@ -391,21 +427,54 @@ public class PedidosController : ControladorBase
             return NoEncontrado("No existe el pedido.");
         }
 
-        Mesa mesa = null;
+        string estadoActual = pedido.Estado?.Nombre ?? "";
+
+        if (estadoActual == "Cancelado" || estadoActual == "Entregado" || estadoActual == "Pagado")
+        {
+            return BadRequest(new MensajeDto { Mensaje = "No se puede cambiar la mesa de un pedido " + estadoActual.ToLower() + "." });
+        }
+
+        List<int> numerosMesa = new List<int>();
+
+        if (request.NumerosMesa != null)
+        {
+            numerosMesa.AddRange(request.NumerosMesa);
+        }
 
         if (request.NumeroMesa.HasValue)
         {
-            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == request.NumeroMesa.Value);
+            numerosMesa.Add(request.NumeroMesa.Value);
+        }
+
+        numerosMesa = numerosMesa.Distinct().ToList();
+
+        if (numerosMesa.Any(n => n < 1))
+        {
+            return BadRequest(new MensajeDto { Mensaje = "La mesa no existe." });
+        }
+
+        List<Mesa> mesas = new List<Mesa>();
+
+        foreach (int numeroMesa in numerosMesa)
+        {
+            Mesa mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
 
             if (mesa == null)
             {
-                return BadRequest(new { mensaje = "La mesa no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no existe." });
             }
 
             if (!mesa.Estado)
             {
-                return BadRequest(new { mensaje = "La mesa no está disponible." });
+                return BadRequest(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " no está disponible." });
             }
+
+            if (await MesaOcupada(mesa.Id, pedido.Id))
+            {
+                return Conflict(new MensajeDto { Mensaje = "La mesa " + numeroMesa + " está ocupada por otro pedido." });
+            }
+
+            mesas.Add(mesa);
         }
 
         using var transaccion = await Db.Database.BeginTransactionAsync();
@@ -413,14 +482,17 @@ public class PedidosController : ControladorBase
         Db.PedidosMesas.RemoveRange(pedido.PedidoMesas);
         await Db.SaveChangesAsync();
 
-        if (mesa != null)
+        foreach (Mesa mesa in mesas)
         {
             Db.PedidosMesas.Add(new PedidoMesa
             {
                 PedidoId = pedido.Id,
                 MesaId = mesa.Id
             });
+        }
 
+        if (mesas.Count > 0)
+        {
             await Db.SaveChangesAsync();
         }
 
@@ -434,7 +506,7 @@ public class PedidosController : ControladorBase
     }
 
     [HttpGet("estados")]
-    public async Task<IActionResult> Estados()
+    public async Task<ActionResult<List<EstadoPedidoDto>>> Estados()
     {
         List<EstadoPedidoDto> estados = await Db.EstadosPedido
             .AsNoTracking()
@@ -448,6 +520,21 @@ public class PedidosController : ControladorBase
             .ToListAsync();
 
         return Ok(estados);
+    }
+
+    private async Task<bool> MesaOcupada(int mesaId, int? excluirPedidoId = null)
+    {
+        IQueryable<PedidoMesa> consulta = Db.PedidosMesas
+            .Where(pm =>
+                pm.MesaId == mesaId &&
+                !EstadosQueLiberanMesa.Contains(pm.Pedido.Estado.Nombre));
+
+        if (excluirPedidoId.HasValue)
+        {
+            consulta = consulta.Where(pm => pm.PedidoId != excluirPedidoId.Value);
+        }
+
+        return await consulta.AnyAsync();
     }
 
     private IQueryable<Pedido> ConsultaPedidos()

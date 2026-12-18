@@ -14,7 +14,7 @@ public class AdminController : ControladorBase
     }
 
     [HttpGet("resumen")]
-    public async Task<IActionResult> Resumen()
+    public async Task<ActionResult<AdminResumenDto>> Resumen()
     {
         Usuario usuario = UsuarioActual();
 
@@ -65,9 +65,15 @@ public class AdminController : ControladorBase
         int clientes = await Db.Clientes.CountAsync();
         int productos = await Db.Productos.CountAsync();
 
-        decimal ventasHoy = pedidosHoy
-            .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
-            .Sum(p => p.Total);
+        List<Pago> pagosHoy = await Db.Pagos
+            .AsNoTracking()
+            .Include(p => p.DetallePagos)
+            .Where(p => p.Estado && p.FechaPago >= hoy && p.FechaPago < manana)
+            .ToListAsync();
+
+        decimal ventasHoy = pagosHoy
+            .SelectMany(p => p.DetallePagos)
+            .Sum(d => d.Monto);
 
         AdminResumenDto resumen = new AdminResumenDto
         {

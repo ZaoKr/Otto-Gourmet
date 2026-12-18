@@ -17,7 +17,7 @@ public class CategoriasController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar()
+    public async Task<ActionResult<List<CategoriaDto>>> Listar()
     {
         List<CategoriaDto> categorias = await Db.Categorias
             .AsNoTracking()
@@ -37,7 +37,7 @@ public class CategoriasController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<CategoriaDto>> Obtener(int id)
     {
         CategoriaDto categoria = await Db.Categorias
             .AsNoTracking()
@@ -62,7 +62,7 @@ public class CategoriasController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(CategoriaRequest request)
+    public async Task<ActionResult<CategoriaDto>> Crear(CategoriaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -78,14 +78,14 @@ public class CategoriasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de la categoría." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de la categoría." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
 
         if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+            return BadRequest(new MensajeDto { Mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         bool existe = await Db.Categorias
@@ -93,7 +93,7 @@ public class CategoriasController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe una categoría con ese nombre." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe una categoría con ese nombre." });
         }
 
         Categoria categoria = new Categoria
@@ -111,7 +111,7 @@ public class CategoriasController : ControladorBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Editar(int id, CategoriaRequest request)
+    public async Task<ActionResult<CategoriaDto>> Editar(int id, CategoriaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -134,14 +134,14 @@ public class CategoriasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de la categoría." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de la categoría." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
 
         if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+            return BadRequest(new MensajeDto { Mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         bool existe = await Db.Categorias
@@ -149,7 +149,7 @@ public class CategoriasController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe otra categoría con ese nombre." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe otra categoría con ese nombre." });
         }
 
         categoria.Nombre = nombre;
@@ -173,7 +173,7 @@ public class CategoriasController : ControladorBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<ActionResult<MensajeDto>> Eliminar(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -198,16 +198,14 @@ public class CategoriasController : ControladorBase
 
         if (tieneProductos)
         {
-            return Conflict(new
-            {
-                mensaje = "No puedes borrar la categoría porque todavía tiene productos."
+            return Conflict(new MensajeDto { Mensaje = "No puedes borrar la categoría porque todavía tiene productos."
             });
         }
 
         Db.Categorias.Remove(categoria);
         await Db.SaveChangesAsync();
 
-        return Ok(new { mensaje = "Categoría eliminada." });
+        return Ok(new MensajeDto { Mensaje = "Categoría eliminada." });
     }
 
     private async Task<string> GenerarSlugUnico(string nombre, int excluirId)

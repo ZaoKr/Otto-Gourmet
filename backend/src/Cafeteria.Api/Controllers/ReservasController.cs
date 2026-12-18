@@ -31,7 +31,7 @@ public class ReservasController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(DateTime? fecha, string estado)
+    public async Task<ActionResult<List<ReservaDto>>> Listar(DateTime? fecha, string estado)
     {
         Usuario usuario = UsuarioActual();
 
@@ -60,7 +60,7 @@ public class ReservasController : ControladorBase
 
             if (!EstadosValidos.Contains(nombreEstado))
             {
-                return BadRequest(new { mensaje = "Ese estado de reserva no existe." });
+                return BadRequest(new MensajeDto { Mensaje = "Ese estado de reserva no existe." });
             }
 
             consulta = consulta.Where(r => r.Estado == nombreEstado);
@@ -75,7 +75,7 @@ public class ReservasController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<ReservaDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -100,7 +100,7 @@ public class ReservasController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(ReservaRequest request)
+    public async Task<ActionResult<ReservaDto>> Crear(ReservaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -111,7 +111,7 @@ public class ReservasController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos de la reserva." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos de la reserva." });
         }
 
         bool personal = EsPersonal(usuario);
@@ -127,7 +127,7 @@ public class ReservasController : ControladorBase
         }
         else if (personal)
         {
-            return BadRequest(new { mensaje = "Indica el cliente de la reserva." });
+            return BadRequest(new MensajeDto { Mensaje = "Indica el cliente de la reserva." });
         }
         else
         {
@@ -138,7 +138,7 @@ public class ReservasController : ControladorBase
 
         if (!clienteExiste)
         {
-            return BadRequest(new { mensaje = "El cliente no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "El cliente no existe." });
         }
 
         Mesa mesa = null;
@@ -154,24 +154,22 @@ public class ReservasController : ControladorBase
 
         if (mesa == null)
         {
-            return BadRequest(new { mensaje = "La mesa no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "La mesa no existe." });
         }
 
         if (!mesa.Estado)
         {
-            return BadRequest(new { mensaje = "La mesa no está disponible." });
+            return BadRequest(new MensajeDto { Mensaje = "La mesa no está disponible." });
         }
 
         if (request.FechaHora <= Reloj.Ahora())
         {
-            return BadRequest(new { mensaje = "La reserva debe ser para una fecha y hora futura." });
+            return BadRequest(new MensajeDto { Mensaje = "La reserva debe ser para una fecha y hora futura." });
         }
 
         if (request.CantidadPersonas < 1 || request.CantidadPersonas > mesa.Capacidad)
         {
-            return BadRequest(new
-            {
-                mensaje = "La cantidad de personas debe estar entre 1 y " + mesa.Capacidad + "."
+            return BadRequest(new MensajeDto { Mensaje = "La cantidad de personas debe estar entre 1 y " + mesa.Capacidad + "."
             });
         }
 
@@ -186,7 +184,7 @@ public class ReservasController : ControladorBase
 
         if (ocupada)
         {
-            return Conflict(new { mensaje = "La mesa ya tiene una reserva en ese horario." });
+            return Conflict(new MensajeDto { Mensaje = "La mesa ya tiene una reserva en ese horario." });
         }
 
         Reserva reserva = new Reserva
@@ -209,7 +207,7 @@ public class ReservasController : ControladorBase
     }
 
     [HttpPatch("{id}/estado")]
-    public async Task<IActionResult> CambiarEstado(int id, EstadoReservaRequest request)
+    public async Task<ActionResult<ReservaDto>> CambiarEstado(int id, EstadoReservaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -220,14 +218,14 @@ public class ReservasController : ControladorBase
 
         if (request == null || string.IsNullOrWhiteSpace(request.Estado))
         {
-            return BadRequest(new { mensaje = "Escribe el nuevo estado." });
+            return BadRequest(new MensajeDto { Mensaje = "Escribe el nuevo estado." });
         }
 
         string nuevoEstado = request.Estado.Trim();
 
         if (!EstadosValidos.Contains(nuevoEstado))
         {
-            return BadRequest(new { mensaje = "Ese estado de reserva no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "Ese estado de reserva no existe." });
         }
 
         Reserva reserva = await ConsultaReservas().FirstOrDefaultAsync(r => r.Id == id);
@@ -259,14 +257,12 @@ public class ReservasController : ControladorBase
 
         if (!CambiosPermitidos.TryGetValue(reserva.Estado, out string[] permitidos))
         {
-            return BadRequest(new { mensaje = "La reserva tiene un estado desconocido." });
+            return BadRequest(new MensajeDto { Mensaje = "La reserva tiene un estado desconocido." });
         }
 
         if (!permitidos.Contains(nuevoEstado))
         {
-            return BadRequest(new
-            {
-                mensaje = "No se puede pasar de " + reserva.Estado + " a " + nuevoEstado + "."
+            return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + reserva.Estado + " a " + nuevoEstado + "."
             });
         }
 
@@ -277,7 +273,7 @@ public class ReservasController : ControladorBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<ActionResult<MensajeDto>> Eliminar(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -301,7 +297,7 @@ public class ReservasController : ControladorBase
         Db.Reservas.Remove(reserva);
         await Db.SaveChangesAsync();
 
-        return Ok(new { mensaje = "Reserva eliminada." });
+        return Ok(new MensajeDto { Mensaje = "Reserva eliminada." });
     }
 
     private IQueryable<Reserva> ConsultaReservas()

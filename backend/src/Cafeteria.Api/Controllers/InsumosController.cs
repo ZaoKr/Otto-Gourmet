@@ -17,7 +17,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(string buscar, int? unidadMedidaId, bool? estado)
+    public async Task<ActionResult<List<InsumoDto>>> Listar(string buscar, int? unidadMedidaId, bool? estado)
     {
         Usuario usuario = UsuarioActual();
 
@@ -63,7 +63,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpGet("unidades")]
-    public async Task<IActionResult> Unidades()
+    public async Task<ActionResult<List<UnidadMedidaDto>>> Unidades()
     {
         Usuario usuario = UsuarioActual();
 
@@ -92,7 +92,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<InsumoDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -121,7 +121,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(InsumoRequest request)
+    public async Task<ActionResult<InsumoDto>> Crear(InsumoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -137,7 +137,7 @@ public class InsumosController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos del insumo." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos del insumo." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
@@ -145,36 +145,36 @@ public class InsumosController : ControladorBase
 
         if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+            return BadRequest(new MensajeDto { Mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         if (request.StockMinimo < 0)
         {
-            return BadRequest(new { mensaje = "El stock mínimo no puede ser negativo." });
+            return BadRequest(new MensajeDto { Mensaje = "El stock mínimo no puede ser negativo." });
         }
 
         if (request.StockInicial < 0)
         {
-            return BadRequest(new { mensaje = "El stock inicial no puede ser negativo." });
+            return BadRequest(new MensajeDto { Mensaje = "El stock inicial no puede ser negativo." });
         }
 
         Unidad_Medida unidad = await Db.UnidadesMedida.FindAsync(request.UnidadMedidaId);
 
         if (unidad == null)
         {
-            return BadRequest(new { mensaje = "La unidad de medida no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "La unidad de medida no existe." });
         }
 
         bool nombreExiste = await Db.Insumos.AnyAsync(i => i.Nombre.ToLower() == nombre.ToLower());
 
         if (nombreExiste)
         {
-            return Conflict(new { mensaje = "Ya existe un insumo con ese nombre." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe un insumo con ese nombre." });
         }
 
         if (codigo.Length > 100)
         {
-            return BadRequest(new { mensaje = "El código es demasiado largo." });
+            return BadRequest(new MensajeDto { Mensaje = "El código es demasiado largo." });
         }
 
         if (codigo.Length > 0)
@@ -183,7 +183,7 @@ public class InsumosController : ControladorBase
 
             if (codigoExiste)
             {
-                return Conflict(new { mensaje = "Ya existe un insumo con ese código." });
+                return Conflict(new MensajeDto { Mensaje = "Ya existe un insumo con ese código." });
             }
         }
         else
@@ -230,7 +230,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Editar(int id, InsumoRequest request)
+    public async Task<ActionResult<InsumoDto>> Editar(int id, InsumoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -256,7 +256,7 @@ public class InsumosController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Faltan los datos del insumo." });
+            return BadRequest(new MensajeDto { Mensaje = "Faltan los datos del insumo." });
         }
 
         string nombre = (request.Nombre ?? "").Trim();
@@ -264,19 +264,19 @@ public class InsumosController : ControladorBase
 
         if (nombre.Length < 2 || nombre.Length > 255)
         {
-            return BadRequest(new { mensaje = "El nombre debe tener entre 2 y 255 letras." });
+            return BadRequest(new MensajeDto { Mensaje = "El nombre debe tener entre 2 y 255 letras." });
         }
 
         if (request.StockMinimo < 0)
         {
-            return BadRequest(new { mensaje = "El stock mínimo no puede ser negativo." });
+            return BadRequest(new MensajeDto { Mensaje = "El stock mínimo no puede ser negativo." });
         }
 
         Unidad_Medida unidad = await Db.UnidadesMedida.FindAsync(request.UnidadMedidaId);
 
         if (unidad == null)
         {
-            return BadRequest(new { mensaje = "La unidad de medida no existe." });
+            return BadRequest(new MensajeDto { Mensaje = "La unidad de medida no existe." });
         }
 
         bool nombreExiste = await Db.Insumos
@@ -284,21 +284,21 @@ public class InsumosController : ControladorBase
 
         if (nombreExiste)
         {
-            return Conflict(new { mensaje = "Ya existe otro insumo con ese nombre." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe otro insumo con ese nombre." });
         }
 
         if (codigo.Length > 0 && codigo != insumo.Codigo)
         {
             if (codigo.Length > 100)
             {
-                return BadRequest(new { mensaje = "El código es demasiado largo." });
+                return BadRequest(new MensajeDto { Mensaje = "El código es demasiado largo." });
             }
 
             bool codigoExiste = await Db.Insumos.AnyAsync(i => i.Id != id && i.Codigo == codigo);
 
             if (codigoExiste)
             {
-                return Conflict(new { mensaje = "Ya existe otro insumo con ese código." });
+                return Conflict(new MensajeDto { Mensaje = "Ya existe otro insumo con ese código." });
             }
 
             insumo.Codigo = codigo;
@@ -320,7 +320,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpPatch("{id}/estado")]
-    public async Task<IActionResult> CambiarEstado(int id, EstadoInsumoRequest request)
+    public async Task<ActionResult<InsumoDto>> CambiarEstado(int id, EstadoInsumoRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -346,7 +346,7 @@ public class InsumosController : ControladorBase
 
         if (request == null)
         {
-            return BadRequest(new { mensaje = "Falta indicar el estado del insumo." });
+            return BadRequest(new MensajeDto { Mensaje = "Falta indicar el estado del insumo." });
         }
 
         insumo.Estado = request.Estado;
@@ -356,7 +356,7 @@ public class InsumosController : ControladorBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<ActionResult<MensajeDto>> Eliminar(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -382,9 +382,7 @@ public class InsumosController : ControladorBase
 
         if (tieneRecetas || tieneMovimientos)
         {
-            return Conflict(new
-            {
-                mensaje = "No puedes borrar el insumo porque tiene recetas o movimientos de inventario. " +
+            return Conflict(new MensajeDto { Mensaje = "No puedes borrar el insumo porque tiene recetas o movimientos de inventario. " +
                           "Márcalo como inactivo."
             });
         }
@@ -392,7 +390,7 @@ public class InsumosController : ControladorBase
         Db.Insumos.Remove(insumo);
         await Db.SaveChangesAsync();
 
-        return Ok(new { mensaje = "Insumo eliminado." });
+        return Ok(new MensajeDto { Mensaje = "Insumo eliminado." });
     }
 
     private async Task<string> GenerarCodigoUnico(string nombre)

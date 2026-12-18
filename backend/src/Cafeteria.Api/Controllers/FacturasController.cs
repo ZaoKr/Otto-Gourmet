@@ -14,7 +14,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpGet("datos-fiscales")]
-    public async Task<IActionResult> ListarDatosFiscales(int? clienteId)
+    public async Task<ActionResult<List<DatoFiscalDto>>> ListarDatosFiscales(int? clienteId)
     {
         Usuario usuario = UsuarioActual();
 
@@ -41,7 +41,7 @@ public class FacturasController : ControladorBase
         }
         else if (!idCliente.HasValue)
         {
-            return BadRequest(new { mensaje = "Indica el cliente." });
+            return BadRequest(new MensajeDto { Mensaje = "Indica el cliente." });
         }
 
         bool clienteExiste = await Db.Clientes.AnyAsync(c => c.UsuarioId == idCliente.Value);
@@ -69,7 +69,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpPost("datos-fiscales")]
-    public async Task<IActionResult> CrearDatoFiscal(DatoFiscalRequest request)
+    public async Task<ActionResult<DatoFiscalDto>> CrearDatoFiscal(DatoFiscalRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -87,7 +87,7 @@ public class FacturasController : ControladorBase
 
         if (error != null)
         {
-            return BadRequest(new { mensaje = error });
+            return BadRequest(new MensajeDto { Mensaje = error });
         }
 
         bool existe = await Db.DatosFiscales.AnyAsync(d =>
@@ -96,7 +96,7 @@ public class FacturasController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya tienes un dato fiscal con ese número de documento." });
+            return Conflict(new MensajeDto { Mensaje = "Ya tienes un dato fiscal con ese número de documento." });
         }
 
         DatoFiscal dato = new DatoFiscal
@@ -114,7 +114,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpPut("datos-fiscales/{id}")]
-    public async Task<IActionResult> EditarDatoFiscal(int id, DatoFiscalRequest request)
+    public async Task<ActionResult<DatoFiscalDto>> EditarDatoFiscal(int id, DatoFiscalRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -139,7 +139,7 @@ public class FacturasController : ControladorBase
 
         if (error != null)
         {
-            return BadRequest(new { mensaje = error });
+            return BadRequest(new MensajeDto { Mensaje = error });
         }
 
         bool existe = await Db.DatosFiscales.AnyAsync(d =>
@@ -149,7 +149,7 @@ public class FacturasController : ControladorBase
 
         if (existe)
         {
-            return Conflict(new { mensaje = "Ya existe otro dato fiscal con ese número de documento." });
+            return Conflict(new MensajeDto { Mensaje = "Ya existe otro dato fiscal con ese número de documento." });
         }
 
         dato.RazonSocial = razonSocial;
@@ -162,7 +162,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpDelete("datos-fiscales/{id}")]
-    public async Task<IActionResult> EliminarDatoFiscal(int id)
+    public async Task<ActionResult<MensajeDto>> EliminarDatoFiscal(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -187,20 +187,18 @@ public class FacturasController : ControladorBase
 
         if (tieneFacturas)
         {
-            return Conflict(new
-            {
-                mensaje = "No puedes borrar estos datos fiscales porque ya tienen facturas asociadas."
+            return Conflict(new MensajeDto { Mensaje = "No puedes borrar estos datos fiscales porque ya tienen facturas asociadas."
             });
         }
 
         Db.DatosFiscales.Remove(dato);
         await Db.SaveChangesAsync();
 
-        return Ok(new { mensaje = "Dato fiscal eliminado." });
+        return Ok(new MensajeDto { Mensaje = "Dato fiscal eliminado." });
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(int? pagoId)
+    public async Task<ActionResult<List<FacturaDto>>> Listar(int? pagoId)
     {
         Usuario usuario = UsuarioActual();
 
@@ -230,7 +228,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> Obtener(int id)
+    public async Task<ActionResult<FacturaDto>> Obtener(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -255,7 +253,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Crear(FacturaRequest request)
+    public async Task<ActionResult<FacturaDto>> Crear(FacturaRequest request)
     {
         Usuario usuario = UsuarioActual();
 
@@ -266,7 +264,7 @@ public class FacturasController : ControladorBase
 
         if (request == null || request.PagoId <= 0)
         {
-            return BadRequest(new { mensaje = "Falta indicar el pago." });
+            return BadRequest(new MensajeDto { Mensaje = "Falta indicar el pago." });
         }
 
         Pago pago = await Db.Pagos
@@ -281,17 +279,17 @@ public class FacturasController : ControladorBase
 
         if (!pago.Estado)
         {
-            return BadRequest(new { mensaje = "El pago está anulado." });
+            return BadRequest(new MensajeDto { Mensaje = "El pago está anulado." });
         }
 
         if (pago.Factura != null)
         {
-            return Conflict(new { mensaje = "El pago ya tiene una factura." });
+            return Conflict(new MensajeDto { Mensaje = "El pago ya tiene una factura." });
         }
 
         if (pago.Pedido.IdCliente == null)
         {
-            return BadRequest(new { mensaje = "El pedido no tiene un cliente asociado." });
+            return BadRequest(new MensajeDto { Mensaje = "El pedido no tiene un cliente asociado." });
         }
 
         int clienteId = pago.Pedido.IdCliente.Value;
@@ -313,12 +311,12 @@ public class FacturasController : ControladorBase
 
             if (dato == null)
             {
-                return BadRequest(new { mensaje = "Los datos fiscales indicados no existen." });
+                return BadRequest(new MensajeDto { Mensaje = "Los datos fiscales indicados no existen." });
             }
 
             if (dato.ClienteId != clienteId)
             {
-                return BadRequest(new { mensaje = "Los datos fiscales no pertenecen al cliente del pedido." });
+                return BadRequest(new MensajeDto { Mensaje = "Los datos fiscales no pertenecen al cliente del pedido." });
             }
         }
         else if (request.DatoFiscal != null)
@@ -327,7 +325,7 @@ public class FacturasController : ControladorBase
 
             if (error != null)
             {
-                return BadRequest(new { mensaje = error });
+                return BadRequest(new MensajeDto { Mensaje = error });
             }
 
             dato = await Db.DatosFiscales.FirstOrDefaultAsync(d =>
@@ -357,9 +355,7 @@ public class FacturasController : ControladorBase
 
             if (dato == null)
             {
-                return BadRequest(new
-                {
-                    mensaje = "El cliente no tiene datos fiscales. Envíalos en la solicitud."
+                return BadRequest(new MensajeDto { Mensaje = "El cliente no tiene datos fiscales. Envíalos en la solicitud."
                 });
             }
         }
@@ -388,7 +384,7 @@ public class FacturasController : ControladorBase
     }
 
     [HttpPatch("{id}/anular")]
-    public async Task<IActionResult> Anular(int id)
+    public async Task<ActionResult<FacturaDto>> Anular(int id)
     {
         Usuario usuario = UsuarioActual();
 
@@ -411,7 +407,7 @@ public class FacturasController : ControladorBase
 
         if (!factura.Estado)
         {
-            return BadRequest(new { mensaje = "La factura ya está anulada." });
+            return BadRequest(new MensajeDto { Mensaje = "La factura ya está anulada." });
         }
 
         factura.Estado = false;
