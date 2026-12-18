@@ -38,21 +38,23 @@ La API queda disponible en `http://localhost:5196`. Al arrancar crea la base si 
 Si necesitas empezar de cero, detén la API, borra `backend/src/Cafeteria.Api/cafeteria.db` y vuelve a ejecutarla. La base local está en `.gitignore` para no ensuciar el repositorio. También puedes probar los endpoints con `backend/src/Cafeteria.Api/Cafeteria.Api.http`.
 
 > Si usas PostgreSQL, el esquema de 26 tablas reemplaza al anterior. Hay que reiniciar la base una vez para que `EnsureCreated` cree las tablas nuevas.
+>
+> Esta revisión agrega índices únicos filtrados (un pago activo por pedido y una caja abierta por empleado) y un índice único de documentos fiscales por cliente. Si ya tienes una base creada antes de esta revisión, vuelve a crearla para que se apliquen.
 
 ### Endpoints principales
 
-- `api/auth`: registro, login, sesión (`yo`) y logout.
+- `api/auth`: registro, login (limitado a 10 intentos por minuto e IP), sesión (`yo`) y logout.
 - `api/generos`: listado público de géneros.
 - `api/clientes`: listado de clientes (solo personal).
 - `api/roles` y `api/empleados`: consulta de roles, empleados y asignación de roles (solo administrador).
 - `api/categorias`, `api/productos` y `api/productos/{id}/receta`: catálogo y recetas (imagen opcional al crear, precio obligatorio mayor a 0).
-- `api/pedidos`: pedidos con soporte de varias mesas, validación de ocupación, estados (incluye `Pagado`) y asignación de mesas.
+- `api/pedidos`: pedidos con soporte de varias mesas, validación de ocupación, estados (incluye `Pagado`), asignación de mesas y descuento de inventario según la receta al crear el pedido (se repone si se cancela).
 - `api/mesas` y `api/reservas`: mesas y reservas.
 - `api/insumos`, `api/insumos/unidades` y `api/inventario/movimientos`: insumos, stock calculado y movimientos.
-- `api/caja/turnos`: apertura, consulta de turno abierto y cierre de caja.
-- `api/pagos` y `api/pagos/metodos`: cobros divididos, anulación (devuelve el pedido a `Pendiente`) y métodos de pago.
+- `api/caja/turnos`: apertura, consulta de turno abierto (el administrador también puede consultar el último turno abierto de otro empleado) y cierre de caja.
+- `api/pagos` y `api/pagos/metodos`: cobros divididos de pedidos entregados, anulación (devuelve el pedido a `Pendiente`) y métodos de pago.
 - `api/facturas`: facturas y datos fiscales.
-- `api/admin/resumen`: resumen del día (`ventasHoy` suma únicamente pagos activos del día).
+- `api/admin/resumen`: resumen del día (`ventasHoy` suma únicamente pagos activos del día y `pedidosHoy` excluye los cancelados).
 
 Los controladores devuelven DTOs tipados (`ActionResult<TDto>`), usan `MensajeDto` para respuestas de error o avisos, validan los datos de entrada con DataAnnotations y nunca exponen entidades de Entity Framework ni el hash de contraseña. Los roles se devuelven con su nombre real (`admin`, `mesero`, `cajero`, `cliente`).
 

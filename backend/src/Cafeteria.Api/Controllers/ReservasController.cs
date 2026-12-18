@@ -134,74 +134,94 @@ public class ReservasController : ControladorBase
             return ErrorProhibido("Solo los clientes o el personal pueden crear reservas.");
         }
 
-        bool clienteExiste = await Db.Clientes.AnyAsync(c => c.UsuarioId == clienteId);
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        if (!clienteExiste)
+        int reservaId;
+
+        try
         {
-            return BadRequest(new MensajeDto { Mensaje = "El cliente no existe." });
+            bool clienteExiste = await Db.Clientes.AnyAsync(c => c.UsuarioId == clienteId);
+
+            if (!clienteExiste)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "El cliente no existe." });
+            }
+
+            Mesa mesa = null;
+
+            if (request.MesaId.HasValue)
+            {
+                mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Id == request.MesaId.Value);
+            }
+            else if (request.NumeroMesa.HasValue)
+            {
+                mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == request.NumeroMesa.Value);
+            }
+
+            if (mesa == null)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "La mesa no existe." });
+            }
+
+            if (!mesa.Estado)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "La mesa no está disponible." });
+            }
+
+            if (request.FechaHora <= Reloj.Ahora())
+            {
+                return BadRequest(new MensajeDto { Mensaje = "La reserva debe ser para una fecha y hora futura." });
+            }
+
+            if (request.CantidadPersonas < 1 || request.CantidadPersonas > mesa.Capacidad)
+            {
+                return BadRequest(new MensajeDto { Mensaje = "La cantidad de personas debe estar entre 1 y " + mesa.Capacidad + "."
+                });
+            }
+
+            DateTime desde = request.FechaHora.AddHours(-2);
+            DateTime hasta = request.FechaHora.AddHours(2);
+
+            bool ocupada = await Db.Reservas.AnyAsync(r =>
+                r.MesaId == mesa.Id &&
+                r.Estado != "Cancelada" &&
+                r.FechaHora >= desde &&
+                r.FechaHora <= hasta);
+
+            if (ocupada)
+            {
+                return Conflict(new MensajeDto { Mensaje = "La mesa ya tiene una reserva en ese horario." });
+            }
+
+            Reserva reserva = new Reserva
+            {
+                ClienteId = clienteId,
+                MesaId = mesa.Id,
+                FechaHora = request.FechaHora,
+                CantidadPersonas = request.CantidadPersonas,
+                Estado = "Pendiente"
+            };
+
+            Db.Reservas.Add(reserva);
+            await Db.SaveChangesAsync();
+
+            reservaId = reserva.Id;
+            await transaccion.CommitAsync();
         }
-
-        Mesa mesa = null;
-
-        if (request.MesaId.HasValue)
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
         {
-            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Id == request.MesaId.Value);
-        }
-        else if (request.NumeroMesa.HasValue)
-        {
-            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == request.NumeroMesa.Value);
-        }
+            await transaccion.RollbackAsync();
 
-        if (mesa == null)
-        {
-            return BadRequest(new MensajeDto { Mensaje = "La mesa no existe." });
-        }
-
-        if (!mesa.Estado)
-        {
-            return BadRequest(new MensajeDto { Mensaje = "La mesa no está disponible." });
-        }
-
-        if (request.FechaHora <= Reloj.Ahora())
-        {
-            return BadRequest(new MensajeDto { Mensaje = "La reserva debe ser para una fecha y hora futura." });
-        }
-
-        if (request.CantidadPersonas < 1 || request.CantidadPersonas > mesa.Capacidad)
-        {
-            return BadRequest(new MensajeDto { Mensaje = "La cantidad de personas debe estar entre 1 y " + mesa.Capacidad + "."
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "La mesa ya tiene una reserva en ese horario. Vuelve a intentarlo."
             });
         }
 
-        DateTime desde = request.FechaHora.AddHours(-2);
-        DateTime hasta = request.FechaHora.AddHours(2);
-
-        bool ocupada = await Db.Reservas.AnyAsync(r =>
-            r.MesaId == mesa.Id &&
-            r.Estado != "Cancelada" &&
-            r.FechaHora >= desde &&
-            r.FechaHora <= hasta);
-
-        if (ocupada)
-        {
-            return Conflict(new MensajeDto { Mensaje = "La mesa ya tiene una reserva en ese horario." });
-        }
-
-        Reserva reserva = new Reserva
-        {
-            ClienteId = clienteId,
-            MesaId = mesa.Id,
-            FechaHora = request.FechaHora,
-            CantidadPersonas = request.CantidadPersonas,
-            Estado = "Pendiente"
-        };
-
-        Db.Reservas.Add(reserva);
-        await Db.SaveChangesAsync();
-
         Reserva creada = await ConsultaReservas()
             .AsNoTracking()
-            .FirstAsync(r => r.Id == reserva.Id);
+            .FirstAsync(r => r.Id == reservaId);
 
         return StatusCode(201, creada.ToDto());
     }
@@ -228,48 +248,64 @@ public class ReservasController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "Ese estado de reserva no existe." });
         }
 
-        Reserva reserva = await ConsultaReservas().FirstOrDefaultAsync(r => r.Id == id);
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        if (reserva == null)
+        try
         {
-            return NoEncontrado("No existe la reserva.");
-        }
+            Reserva reserva = await ConsultaReservas().FirstOrDefaultAsync(r => r.Id == id);
 
-        bool personal = EsPersonal(usuario);
-
-        if (!personal)
-        {
-            if (reserva.ClienteId != usuario.Id)
+            if (reserva == null)
             {
-                return ErrorProhibido("No puedes cambiar la reserva de otra persona.");
+                return NoEncontrado("No existe la reserva.");
             }
 
-            if (nuevoEstado != "Cancelada")
-            {
-                return ErrorProhibido("Solo puedes cancelar tus reservas.");
-            }
-        }
+            bool personal = EsPersonal(usuario);
 
-        if (reserva.Estado == nuevoEstado)
-        {
+            if (!personal)
+            {
+                if (reserva.ClienteId != usuario.Id)
+                {
+                    return ErrorProhibido("No puedes cambiar la reserva de otra persona.");
+                }
+
+                if (nuevoEstado != "Cancelada")
+                {
+                    return ErrorProhibido("Solo puedes cancelar tus reservas.");
+                }
+            }
+
+            if (reserva.Estado == nuevoEstado)
+            {
+                return Ok(reserva.ToDto());
+            }
+
+            if (!CambiosPermitidos.TryGetValue(reserva.Estado, out string[] permitidos))
+            {
+                return BadRequest(new MensajeDto { Mensaje = "La reserva tiene un estado desconocido." });
+            }
+
+            if (!permitidos.Contains(nuevoEstado))
+            {
+                return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + reserva.Estado + " a " + nuevoEstado + "."
+                });
+            }
+
+            reserva.Estado = nuevoEstado;
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
             return Ok(reserva.ToDto());
         }
-
-        if (!CambiosPermitidos.TryGetValue(reserva.Estado, out string[] permitidos))
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
         {
-            return BadRequest(new MensajeDto { Mensaje = "La reserva tiene un estado desconocido." });
-        }
+            await transaccion.RollbackAsync();
 
-        if (!permitidos.Contains(nuevoEstado))
-        {
-            return BadRequest(new MensajeDto { Mensaje = "No se puede pasar de " + reserva.Estado + " a " + nuevoEstado + "."
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "La reserva fue actualizada por otra persona. Vuelve a intentarlo."
             });
         }
-
-        reserva.Estado = nuevoEstado;
-        await Db.SaveChangesAsync();
-
-        return Ok(reserva.ToDto());
     }
 
     [HttpDelete("{id}")]

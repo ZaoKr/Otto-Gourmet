@@ -1,8 +1,11 @@
+using System.Threading.RateLimiting;
 using Cafeteria.Api.Data;
 using Cafeteria.Api.Dtos;
+using Cafeteria.Api.Filtros;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +17,32 @@ if (!string.IsNullOrWhiteSpace(puerto))
     builder.WebHost.UseUrls("http://0.0.0.0:" + puerto);
 }
 
-builder.Services.AddControllers();
+builder.Services.AddScoped<UsuarioActualFilter>();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.AddService<UsuarioActualFilter>();
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "sin-ip",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json; charset=utf-8";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new MensajeDto { Mensaje = "Demasiados intentos de inicio de sesión. Espera un momento." },
+            token);
+    };
+});
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
@@ -173,6 +201,7 @@ using (IServiceScope scope = app.Services.CreateScope())
 }
 
 app.UseCors("FrontendAngular");
+app.UseRateLimiter();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -185,6 +214,9 @@ app.MapGet("/api/estado", () => Results.Ok(new
     hora = Reloj.Ahora()
 }));
 
-app.MapFallbackToFile("index.html");
+if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+{
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();

@@ -98,6 +98,9 @@ public class CafeteriaContext : DbContext
             e.Property(x => x.RazonSocial).HasColumnName("razon_social").HasMaxLength(255).IsRequired();
             e.Property(x => x.NumeroDocumento).HasColumnName("numero_documento").HasMaxLength(50).IsRequired();
             e.Property(x => x.TipoDocumento).HasColumnName("tipo_documento").HasMaxLength(50).IsRequired();
+            e.HasIndex(x => new { x.ClienteId, x.NumeroDocumento })
+                .IsUnique()
+                .HasDatabaseName("ux_datos_fiscales_cliente_documento");
             e.HasOne(x => x.Cliente)
                 .WithMany(c => c.DatosFiscales)
                 .HasForeignKey(x => x.ClienteId)
@@ -366,6 +369,18 @@ public class CafeteriaContext : DbContext
                 .WithMany(em => em.CajaTurnos)
                 .HasForeignKey(x => x.EmpleadoId)
                 .OnDelete(DeleteBehavior.NoAction);
+            var indiceCajaAbierta = e.HasIndex(x => x.EmpleadoId)
+                .IsUnique()
+                .HasDatabaseName("ux_cajas_turnos_empleado_abierta");
+
+            if (Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
+            {
+                indiceCajaAbierta.HasFilter("\"estado\" = true");
+            }
+            else
+            {
+                indiceCajaAbierta.HasFilter("\"estado\" = 1");
+            }
         });
 
         modelBuilder.Entity<Pago>(e =>
@@ -384,6 +399,18 @@ public class CafeteriaContext : DbContext
                 .WithMany(c => c.Pagos)
                 .HasForeignKey(x => x.TurnoCajaId)
                 .OnDelete(DeleteBehavior.NoAction);
+            var indicePagoActivo = e.HasIndex(x => x.PedidoId)
+                .IsUnique()
+                .HasDatabaseName("ux_pagos_pedido_activo");
+
+            if (Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
+            {
+                indicePagoActivo.HasFilter("\"estado\" = true");
+            }
+            else
+            {
+                indicePagoActivo.HasFilter("\"estado\" = 1");
+            }
         });
 
         modelBuilder.Entity<DetallePago>(e =>

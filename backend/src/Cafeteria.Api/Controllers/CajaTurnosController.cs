@@ -84,6 +84,15 @@ public class CajaTurnosController : ControladorBase
         CajaTurno caja = await ConsultaCajas()
             .FirstOrDefaultAsync(c => c.EmpleadoId == usuario.Id && c.Estado);
 
+        if (caja == null && EsAdmin(usuario))
+        {
+            caja = await ConsultaCajas()
+                .Where(c => c.Estado)
+                .OrderByDescending(c => c.FechaApertura)
+                .ThenByDescending(c => c.Id)
+                .FirstOrDefaultAsync();
+        }
+
         if (caja == null)
         {
             return Ok(null);
@@ -159,7 +168,15 @@ public class CajaTurnosController : ControladorBase
         };
 
         Db.CajasTurnos.Add(caja);
-        await Db.SaveChangesAsync();
+
+        try
+        {
+            await Db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new MensajeDto { Mensaje = "Ya tienes una caja abierta." });
+        }
 
         CajaTurno creada = await ConsultaCajas()
             .AsNoTracking()

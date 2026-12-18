@@ -89,20 +89,33 @@ public class EmpleadosController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "Uno de los roles no existe." });
         }
 
+        HashSet<int> rolesDeseados = roles.Select(r => r.Id).ToHashSet();
+
         List<Empleado_Rol> actuales = await Db.EmpleadosRoles
             .Where(er => er.EmpleadoId == usuarioId)
             .ToListAsync();
 
-        Db.EmpleadosRoles.RemoveRange(actuales);
-        await Db.SaveChangesAsync();
+        HashSet<int> rolesActuales = actuales.Select(er => er.RolId).ToHashSet();
+
+        List<Empleado_Rol> sobrantes = actuales
+            .Where(er => !rolesDeseados.Contains(er.RolId))
+            .ToList();
+
+        if (sobrantes.Count > 0)
+        {
+            Db.EmpleadosRoles.RemoveRange(sobrantes);
+        }
 
         foreach (Rol rol in roles)
         {
-            Db.EmpleadosRoles.Add(new Empleado_Rol
+            if (!rolesActuales.Contains(rol.Id))
             {
-                EmpleadoId = usuarioId,
-                RolId = rol.Id
-            });
+                Db.EmpleadosRoles.Add(new Empleado_Rol
+                {
+                    EmpleadoId = usuarioId,
+                    RolId = rol.Id
+                });
+            }
         }
 
         await Db.SaveChangesAsync();

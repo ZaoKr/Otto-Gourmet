@@ -117,6 +117,9 @@ public class PagosController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "El pago debe tener al menos un detalle." });
         }
 
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+
         Pedido pedido = await Db.Pedidos
             .Include(p => p.Estado)
             .Include(p => p.Pagos)
@@ -128,9 +131,25 @@ public class PagosController : ControladorBase
             return NoEncontrado("No existe el pedido.");
         }
 
-        if (pedido.Estado?.Nombre == "Cancelado")
+        string estadoActual = pedido.Estado?.Nombre ?? "";
+
+        if (estadoActual == "Cancelado")
         {
             return BadRequest(new MensajeDto { Mensaje = "No se puede pagar un pedido cancelado." });
+        }
+
+        if (estadoActual == "Pagado")
+        {
+            return Conflict(new MensajeDto { Mensaje = "El pedido ya está pagado." });
+        }
+
+        if (estadoActual != "Entregado")
+        {
+            return BadRequest(new MensajeDto
+            {
+                Mensaje = "Solo se puede registrar el pago de un pedido entregado. Estado actual: " +
+                    (estadoActual.Length > 0 ? estadoActual : "desconocido") + "."
+            });
         }
 
         decimal pagado = pedido.Pagos
@@ -238,11 +257,42 @@ public class PagosController : ControladorBase
             DetallePagos = detalles
         };
 
-        pedido.IdEstado = estadoPagado.Id;
-        pedido.Estado = estadoPagado;
+        try
+        {
+            pedido.IdEstado = estadoPagado.Id;
+            pedido.Estado = estadoPagado;
 
-        Db.Pagos.Add(pago);
-        await Db.SaveChangesAsync();
+            Db.Pagos.Add(pago);
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El pedido ya tiene un pago activo o fue actualizado por otra persona."
+            });
+        }
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == "40001" || ex.SqlState == "40P01")
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El pedido fue actualizado por otra persona. Vuelve a intentarlo."
+            });
+        }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El pedido fue actualizado por otra persona. Vuelve a intentarlo."
+            });
+        }
 
         Pago creado = await ConsultaPagos()
             .AsNoTracking()

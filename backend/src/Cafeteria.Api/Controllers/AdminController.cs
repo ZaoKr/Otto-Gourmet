@@ -77,7 +77,7 @@ public class AdminController : ControladorBase
 
         AdminResumenDto resumen = new AdminResumenDto
         {
-            PedidosHoy = pedidosHoy.Count,
+            PedidosHoy = idsPedidosValidos.Count,
             VentasHoy = Math.Round(ventasHoy, 2),
             Pendientes = pendientes,
             EnPreparacion = enPreparacion,
