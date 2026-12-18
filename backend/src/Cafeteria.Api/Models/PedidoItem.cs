@@ -9,10 +9,10 @@ public class PedidoItem
     public int Id { get; set; }
     public int IdPedido { get; set; }
     [ForeignKey("IdPedido")]
-    public Pedido Pedido { get; set; } = null!;
+    public Pedido Pedido { get; set; }
     public int IdProducto { get; set; }
     [ForeignKey("IdProducto")]
-    public Producto Producto { get; set; } = null!;
+    public Producto Producto { get; set; }
     public int Cantidad { get; set; }
     public decimal PrecioUnitario { get; set; }
     public ICollection<PedidoItemNota> Notas { get; set; } = new List<PedidoItemNota>();

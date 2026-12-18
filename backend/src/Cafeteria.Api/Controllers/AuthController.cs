@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,8 +20,14 @@ public class AuthController : ControladorBase
     [HttpPost("registro")]
     public async Task<IActionResult> Registro(RegistroRequest request)
     {
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos de registro." });
+        }
+
         string nombre = (request.Nombre ?? "").Trim();
-        string email = (request.Email ?? "").Trim().ToLower();
+        string apellido = (request.Apellido ?? "").Trim();
+        string email = (request.Email ?? "").Trim().ToLowerInvariant();
         string password = request.Password ?? "";
 
         if (nombre.Length < 2)
@@ -28,7 +35,12 @@ public class AuthController : ControladorBase
             return BadRequest(new { mensaje = "Escribe tu nombre." });
         }
 
-        if (!email.Contains("@") || !email.Contains("."))
+        if (nombre.Length > 255 || apellido.Length > 255)
+        {
+            return BadRequest(new { mensaje = "El nombre o el apellido son demasiado largos." });
+        }
+
+        if (!email.Contains("@") || !email.Contains(".") || email.Length > 255)
         {
             return BadRequest(new { mensaje = "Escribe un correo válido." });
         }
@@ -38,7 +50,17 @@ public class AuthController : ControladorBase
             return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres." });
         }
 
-        bool existe = await Db.Usuarios.AnyAsync(u => u.Email == email);
+        if (request.GeneroId.HasValue)
+        {
+            bool generoExiste = await Db.Generos.AnyAsync(g => g.Id == request.GeneroId.Value);
+
+            if (!generoExiste)
+            {
+                return BadRequest(new { mensaje = "El género seleccionado no existe." });
+            }
+        }
+
+        bool existe = await Db.Usuarios.AnyAsync(u => u.Correo == email);
 
         if (existe)
         {
@@ -48,8 +70,9 @@ public class AuthController : ControladorBase
         Usuario usuario = new Usuario
         {
             Nombre = nombre,
-            Email = email,
-            Rol = "cliente"
+            Apellido = apellido,
+            Correo = email,
+            GeneroId = request.GeneroId
         };
 
         usuario.PasswordHash = hasher.HashPassword(usuario, password);
@@ -57,32 +80,37 @@ public class AuthController : ControladorBase
         Db.Usuarios.Add(usuario);
         await Db.SaveChangesAsync();
 
-        Sesion sesion = CrearSesion(usuario);
+        Cliente cliente = new Cliente { UsuarioId = usuario.Id };
+        usuario.Cliente = cliente;
+        Db.Clientes.Add(cliente);
+
+        DateTime ahora = Reloj.Ahora();
+        Sesion sesion = CrearSesion(usuario, ahora);
         Db.Sesiones.Add(sesion);
         await Db.SaveChangesAsync();
 
-        return Ok(new
-        {
-            token = sesion.Token,
-            usuario = new
-            {
-                usuario.Id,
-                usuario.Nombre,
-                usuario.Email,
-                usuario.Rol
-            }
-        });
+        return Ok(sesion.ToDto(usuario));
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        string email = (request.Email ?? "").Trim().ToLower();
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Faltan los datos de inicio de sesión." });
+        }
+
+        string email = (request.Email ?? "").Trim().ToLowerInvariant();
         string password = request.Password ?? "";
 
-        Usuario usuario = await Db.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
+        Usuario usuario = await Db.Usuarios
+            .Include(u => u.Cliente)
+            .Include(u => u.Empleado)
+                .ThenInclude(e => e.EmpleadoRoles)
+                    .ThenInclude(er => er.Rol)
+            .FirstOrDefaultAsync(u => u.Correo == email);
 
-        if (usuario == null)
+        if (usuario == null || string.IsNullOrWhiteSpace(usuario.PasswordHash))
         {
             return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
         }
@@ -95,27 +123,27 @@ public class AuthController : ControladorBase
             return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
         }
 
+        if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            usuario.PasswordHash = hasher.HashPassword(usuario, password);
+        }
+
+        DateTime ahora = Reloj.Ahora();
+
         List<Sesion> vencidas = await Db.Sesiones
-            .Where(s => s.ExpiraEn <= Reloj.Ahora())
+            .Where(s => s.FechaExpiracion <= ahora)
             .ToListAsync();
 
-        Db.Sesiones.RemoveRange(vencidas);
+        if (vencidas.Count > 0)
+        {
+            Db.Sesiones.RemoveRange(vencidas);
+        }
 
-        Sesion sesion = CrearSesion(usuario);
+        Sesion sesion = CrearSesion(usuario, ahora);
         Db.Sesiones.Add(sesion);
         await Db.SaveChangesAsync();
 
-        return Ok(new
-        {
-            token = sesion.Token,
-            usuario = new
-            {
-                usuario.Id,
-                usuario.Nombre,
-                usuario.Email,
-                usuario.Rol
-            }
-        });
+        return Ok(sesion.ToDto(usuario));
     }
 
     [HttpGet("yo")]
@@ -128,13 +156,7 @@ public class AuthController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        return Ok(new
-        {
-            usuario.Id,
-            usuario.Nombre,
-            usuario.Email,
-            usuario.Rol
-        });
+        return Ok(usuario.ToDto());
     }
 
     [HttpPost("logout")]
@@ -160,26 +182,14 @@ public class AuthController : ControladorBase
         return Ok(new { mensaje = "Sesión cerrada." });
     }
 
-    private static Sesion CrearSesion(Usuario usuario)
+    private static Sesion CrearSesion(Usuario usuario, DateTime ahora)
     {
         return new Sesion
         {
             Token = Guid.NewGuid().ToString("N"),
             UsuarioId = usuario.Id,
-            ExpiraEn = Reloj.Ahora().AddDays(7)
+            FechaCreacion = ahora,
+            FechaExpiracion = ahora.AddDays(7)
         };
     }
-}
-
-public class RegistroRequest
-{
-    public string Nombre { get; set; }
-    public string Email { get; set; }
-    public string Password { get; set; }
-}
-
-public class LoginRequest
-{
-    public string Email { get; set; }
-    public string Password { get; set; }
 }

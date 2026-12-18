@@ -1,4 +1,5 @@
 namespace Cafeteria.Api.Models;
+
 public class DetallePago
 {
     public int Id { get; set; }
@@ -7,5 +8,5 @@ public class DetallePago
     public int MetodoPagoId { get; set; }
     public MetodoPago MetodoPago { get; set; }
     public decimal Monto { get; set; }
-    public string? Referencia { get; set; }
+    public string Referencia { get; set; }
 }

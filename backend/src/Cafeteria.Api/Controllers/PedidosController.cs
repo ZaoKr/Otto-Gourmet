@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -41,31 +42,38 @@ public class PedidosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (!string.IsNullOrWhiteSpace(estado) && !EstadosValidos.Contains(estado))
-        {
-            return BadRequest(new { mensaje = "Ese estado no existe." });
-        }
-
-        IQueryable<Pedido> consulta = Db.Pedidos
-            .Include(p => p.Usuario)
-            .Include(p => p.Items)
-                .ThenInclude(i => i.Producto);
-
-        if (usuario.Rol != "admin")
-        {
-            consulta = consulta.Where(p => p.UsuarioId == usuario.Id);
-        }
+        EstadoPedido estadoFiltro = null;
 
         if (!string.IsNullOrWhiteSpace(estado))
         {
-            consulta = consulta.Where(p => p.Estado == estado);
+            string estadoBuscado = estado.Trim().ToLower();
+            estadoFiltro = await Db.EstadosPedido
+                .FirstOrDefaultAsync(e => e.Nombre.ToLower() == estadoBuscado);
+
+            if (estadoFiltro == null)
+            {
+                return BadRequest(new { mensaje = "Ese estado no existe." });
+            }
+        }
+
+        IQueryable<Pedido> consulta = ConsultaPedidos();
+
+        if (!EsPersonal(usuario))
+        {
+            consulta = consulta.Where(p => p.IdCliente == usuario.Id);
+        }
+
+        if (estadoFiltro != null)
+        {
+            consulta = consulta.Where(p => p.IdEstado == estadoFiltro.Id);
         }
 
         List<Pedido> pedidos = await consulta
-            .OrderByDescending(p => p.CreadoEn)
+            .OrderByDescending(p => p.FechaCreacion)
+            .ThenByDescending(p => p.Id)
             .ToListAsync();
 
-        return Ok(pedidos);
+        return Ok(pedidos.Select(p => p.ToDto()).ToList());
     }
 
     [HttpGet("{id}")]
@@ -78,23 +86,19 @@ public class PedidosController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        Pedido pedido = await Db.Pedidos
-            .Include(p => p.Usuario)
-            .Include(p => p.Items)
-                .ThenInclude(i => i.Producto)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
 
         if (pedido == null)
         {
-            return NotFound(new { mensaje = "No existe el pedido." });
+            return NoEncontrado("No existe el pedido.");
         }
 
-        if (usuario.Rol != "admin" && pedido.UsuarioId != usuario.Id)
+        if (!EsPersonal(usuario) && pedido.IdCliente != usuario.Id)
         {
-            return StatusCode(403, new { mensaje = "No puedes ver el pedido de otra persona." });
+            return ErrorProhibido("No puedes ver el pedido de otra persona.");
         }
 
-        return Ok(pedido);
+        return Ok(pedido.ToDto());
     }
 
     [HttpPost]
@@ -117,7 +121,7 @@ public class PedidosController : ControladorBase
             return BadRequest(new { mensaje = "El pedido debe tener al menos un producto." });
         }
 
-        string tipo = request.Tipo ?? "";
+        string tipo = (request.Tipo ?? "").Trim();
 
         if (tipo != "ParaLlevar" && tipo != "Mesa")
         {
@@ -129,38 +133,104 @@ public class PedidosController : ControladorBase
             return BadRequest(new { mensaje = "Escribe el número de mesa." });
         }
 
-        string metodoPago = request.MetodoPago ?? "";
+        string metodoPago = (request.MetodoPago ?? "").Trim();
 
-        if (metodoPago != "Efectivo" && metodoPago != "Tarjeta")
+        if (metodoPago.Length == 0)
         {
-            return BadRequest(new { mensaje = "El método de pago debe ser Efectivo o Tarjeta." });
+            metodoPago = "Efectivo";
         }
+
+        MetodoPago metodo = await Db.MetodosPago
+            .FirstOrDefaultAsync(m => m.Nombre.ToLower() == metodoPago.ToLower());
+
+        if (metodo == null)
+        {
+            return BadRequest(new { mensaje = "Ese método de pago no existe." });
+        }
+
+        metodoPago = metodo.Nombre;
 
         string notas = (request.Notas ?? "").Trim();
 
-        if (notas.Length > 300)
+        if (notas.Length > 255)
         {
             return BadRequest(new { mensaje = "Las observaciones son demasiado largas." });
         }
 
+        EstadoPedido estadoPendiente = await Db.EstadosPedido
+            .FirstOrDefaultAsync(e => e.Nombre == "Pendiente");
+
+        if (estadoPendiente == null)
+        {
+            return StatusCode(500, new { mensaje = "Falta el estado Pendiente en la base de datos." });
+        }
+
+        int? clienteId = null;
+        int? meseroId = null;
+
+        if (usuario.Cliente != null)
+        {
+            clienteId = usuario.Id;
+        }
+        else if (usuario.Empleado != null && usuario.Empleado.Estado)
+        {
+            meseroId = usuario.Id;
+        }
+        else
+        {
+            return ErrorProhibido("Tu usuario no tiene perfil de cliente ni de empleado.");
+        }
+
+        Mesa mesa = null;
+
+        if (tipo == "Mesa")
+        {
+            int numeroMesa = request.NumeroMesa.Value;
+            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == numeroMesa);
+
+            if (mesa == null)
+            {
+                return BadRequest(new { mensaje = "La mesa no existe." });
+            }
+
+            if (!mesa.Estado)
+            {
+                return BadRequest(new { mensaje = "La mesa no está disponible." });
+            }
+        }
+
+        using var transaccion = await Db.Database.BeginTransactionAsync();
+
         Pedido pedido = new Pedido
         {
-            UsuarioId = usuario.Id,
-            Usuario = usuario,
-            Tipo = tipo,
-            NumeroMesa = tipo == "Mesa" ? request.NumeroMesa : null,
-            MetodoPago = metodoPago,
-            Estado = "Pendiente",
-            Notas = notas,
-            CreadoEn = Reloj.Ahora(),
-            Total = 0
+            IdEstado = estadoPendiente.Id,
+            Estado = estadoPendiente,
+            NotasGenerales = notas,
+            FechaCreacion = Reloj.Ahora(),
+            IdCliente = clienteId,
+            IdMesero = meseroId,
+            Total = 0,
+            MetodoPago = metodoPago
         };
+
+        if (mesa != null)
+        {
+            pedido.PedidoMesas.Add(new PedidoMesa { Mesa = mesa });
+        }
+
+        HashSet<int> productosAgregados = new HashSet<int>();
+        decimal total = 0;
 
         foreach (PedidoItemRequest item in request.Items)
         {
             if (item.Cantidad < 1 || item.Cantidad > 20)
             {
                 return BadRequest(new { mensaje = "La cantidad debe estar entre 1 y 20." });
+            }
+
+            if (!productosAgregados.Add(item.ProductoId))
+            {
+                return BadRequest(new { mensaje = "No repitas el mismo producto en el pedido." });
             }
 
             Producto producto = await Db.Productos
@@ -188,23 +258,33 @@ public class PedidosController : ControladorBase
 
             PedidoItem linea = new PedidoItem
             {
-                ProductoId = producto.Id,
+                IdProducto = producto.Id,
                 Producto = producto,
                 Cantidad = item.Cantidad,
-                PrecioUnitario = producto.Precio,
-                Notas = notasItem
+                PrecioUnitario = producto.Precio
             };
 
+            if (notasItem.Length > 0)
+            {
+                linea.Notas.Add(new PedidoItemNota { Nota = notasItem });
+            }
+
             pedido.Items.Add(linea);
-            pedido.Total = pedido.Total + (producto.Precio * item.Cantidad);
+            total += producto.Precio * item.Cantidad;
         }
 
-        pedido.Total = Math.Round(pedido.Total, 2);
+        pedido.Total = Math.Round(total, 2);
 
         Db.Pedidos.Add(pedido);
         await Db.SaveChangesAsync();
 
-        return StatusCode(201, pedido);
+        await transaccion.CommitAsync();
+
+        Pedido creado = await ConsultaPedidos()
+            .AsNoTracking()
+            .FirstAsync(p => p.Id == pedido.Id);
+
+        return StatusCode(201, creado.ToDto());
     }
 
     [HttpPatch("{id}/estado")]
@@ -229,39 +309,34 @@ public class PedidosController : ControladorBase
             return BadRequest(new { mensaje = "Ese estado no existe." });
         }
 
-        Pedido pedido = await Db.Pedidos
-            .Include(p => p.Usuario)
-            .Include(p => p.Items)
-                .ThenInclude(i => i.Producto)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
 
         if (pedido == null)
         {
-            return NotFound(new { mensaje = "No existe el pedido." });
+            return NoEncontrado("No existe el pedido.");
         }
 
-        if (usuario.Rol != "admin")
+        string estadoActual = pedido.Estado?.Nombre ?? "";
+
+        if (!EsPersonal(usuario))
         {
-            if (pedido.UsuarioId != usuario.Id)
+            if (pedido.IdCliente != usuario.Id)
             {
-                return StatusCode(403, new { mensaje = "No puedes cambiar el pedido de otra persona." });
+                return ErrorProhibido("No puedes cambiar el pedido de otra persona.");
             }
 
-            if (pedido.Estado != "Pendiente" || nuevoEstado != "Cancelado")
+            if (estadoActual != "Pendiente" || nuevoEstado != "Cancelado")
             {
-                return StatusCode(403, new
-                {
-                    mensaje = "Solo puedes cancelar tus pedidos que todavía están pendientes."
-                });
+                return ErrorProhibido("Solo puedes cancelar tus pedidos que todavía están pendientes.");
             }
         }
 
-        if (pedido.Estado == nuevoEstado)
+        if (estadoActual == nuevoEstado)
         {
-            return Ok(pedido);
+            return Ok(pedido.ToDto());
         }
 
-        if (!CambiosPermitidos.TryGetValue(pedido.Estado, out string[] permitidos))
+        if (!CambiosPermitidos.TryGetValue(estadoActual, out string[] permitidos))
         {
             return BadRequest(new { mensaje = "El pedido tiene un estado desconocido." });
         }
@@ -270,34 +345,132 @@ public class PedidosController : ControladorBase
         {
             return BadRequest(new
             {
-                mensaje = "No se puede pasar de " + pedido.Estado + " a " + nuevoEstado + "."
+                mensaje = "No se puede pasar de " + estadoActual + " a " + nuevoEstado + "."
             });
         }
 
-        pedido.Estado = nuevoEstado;
+        EstadoPedido estadoNuevo = await Db.EstadosPedido
+            .FirstOrDefaultAsync(e => e.Nombre == nuevoEstado);
+
+        if (estadoNuevo == null)
+        {
+            return BadRequest(new { mensaje = "Ese estado no está configurado en la base de datos." });
+        }
+
+        pedido.IdEstado = estadoNuevo.Id;
+        pedido.Estado = estadoNuevo;
         await Db.SaveChangesAsync();
 
-        return Ok(pedido);
+        return Ok(pedido.ToDto());
     }
-}
 
-public class PedidoRequest
-{
-    public string Tipo { get; set; } = "ParaLlevar";
-    public int? NumeroMesa { get; set; }
-    public string MetodoPago { get; set; } = "Efectivo";
-    public string Notas { get; set; } = "";
-    public List<PedidoItemRequest> Items { get; set; } = new List<PedidoItemRequest>();
-}
+    [HttpPatch("{id}/mesa")]
+    public async Task<IActionResult> AsignarMesa(int id, AsignarMesaRequest request)
+    {
+        Usuario usuario = UsuarioActual();
 
-public class PedidoItemRequest
-{
-    public int ProductoId { get; set; }
-    public int Cantidad { get; set; }
-    public string Notas { get; set; } = "";
-}
+        if (usuario == null)
+        {
+            return ErrorNoAutorizado();
+        }
 
-public class EstadoRequest
-{
-    public string Estado { get; set; }
+        if (!EsPersonal(usuario))
+        {
+            return ErrorSoloEmpleado();
+        }
+
+        if (request == null)
+        {
+            return BadRequest(new { mensaje = "Falta indicar la mesa." });
+        }
+
+        Pedido pedido = await ConsultaPedidos().FirstOrDefaultAsync(p => p.Id == id);
+
+        if (pedido == null)
+        {
+            return NoEncontrado("No existe el pedido.");
+        }
+
+        Mesa mesa = null;
+
+        if (request.NumeroMesa.HasValue)
+        {
+            mesa = await Db.Mesas.FirstOrDefaultAsync(m => m.Numero == request.NumeroMesa.Value);
+
+            if (mesa == null)
+            {
+                return BadRequest(new { mensaje = "La mesa no existe." });
+            }
+
+            if (!mesa.Estado)
+            {
+                return BadRequest(new { mensaje = "La mesa no está disponible." });
+            }
+        }
+
+        using var transaccion = await Db.Database.BeginTransactionAsync();
+
+        Db.PedidosMesas.RemoveRange(pedido.PedidoMesas);
+        await Db.SaveChangesAsync();
+
+        if (mesa != null)
+        {
+            Db.PedidosMesas.Add(new PedidoMesa
+            {
+                PedidoId = pedido.Id,
+                MesaId = mesa.Id
+            });
+
+            await Db.SaveChangesAsync();
+        }
+
+        await transaccion.CommitAsync();
+
+        Pedido actualizado = await ConsultaPedidos()
+            .AsNoTracking()
+            .FirstAsync(p => p.Id == pedido.Id);
+
+        return Ok(actualizado.ToDto());
+    }
+
+    [HttpGet("estados")]
+    public async Task<IActionResult> Estados()
+    {
+        List<EstadoPedidoDto> estados = await Db.EstadosPedido
+            .AsNoTracking()
+            .OrderBy(e => e.Id)
+            .Select(e => new EstadoPedidoDto
+            {
+                Id = e.Id,
+                Nombre = e.Nombre,
+                Descripcion = e.Descripcion ?? ""
+            })
+            .ToListAsync();
+
+        return Ok(estados);
+    }
+
+    private IQueryable<Pedido> ConsultaPedidos()
+    {
+        return Db.Pedidos
+            .Include(p => p.Estado)
+            .Include(p => p.Cliente)
+                .ThenInclude(c => c.Usuario)
+            .Include(p => p.Mesero)
+                .ThenInclude(m => m.User)
+            .Include(p => p.Mesero)
+                .ThenInclude(m => m.EmpleadoRoles)
+                    .ThenInclude(er => er.Rol)
+            .Include(p => p.Items)
+                .ThenInclude(i => i.Producto)
+                    .ThenInclude(pr => pr.Categoria)
+            .Include(p => p.Items)
+                .ThenInclude(i => i.Notas)
+            .Include(p => p.PedidoMesas)
+                .ThenInclude(pm => pm.Mesa)
+            .Include(p => p.Pagos)
+                .ThenInclude(pg => pg.DetallePagos)
+                    .ThenInclude(d => d.MetodoPago)
+            .AsSplitQuery();
+    }
 }

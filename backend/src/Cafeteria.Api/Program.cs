@@ -1,6 +1,7 @@
 using Cafeteria.Api.Data;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,20 @@ if (!string.IsNullOrWhiteSpace(puerto))
 }
 
 builder.Services.AddControllers();
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        string mensaje = context.ModelState.Values
+            .SelectMany(valor => valor.Errors)
+            .Select(error => error.ErrorMessage)
+            .FirstOrDefault(texto => !string.IsNullOrWhiteSpace(texto))
+            ?? "Los datos enviados no son válidos.";
+
+        return new BadRequestObjectResult(new { mensaje });
+    };
+});
 
 string urlPostgres = Environment.GetEnvironmentVariable("DATABASE_URL");
 bool usaPostgres = !string.IsNullOrWhiteSpace(urlPostgres);
@@ -100,13 +115,6 @@ using (IServiceScope scope = app.Services.CreateScope())
 {
     CafeteriaContext db = scope.ServiceProvider.GetRequiredService<CafeteriaContext>();
     db.Database.EnsureCreated();
-
-    if (usaPostgres)
-    {
-        string baseIncluida = Path.Combine(app.Environment.ContentRootPath, "cafeteria.db");
-        ImportadorSqlite.Importar(db, baseIncluida);
-    }
-
     DatosIniciales.Cargar(db);
 }
 

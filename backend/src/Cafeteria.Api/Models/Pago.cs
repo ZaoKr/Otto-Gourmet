@@ -8,7 +8,7 @@ public class Pago
     public int TurnoCajaId { get; set; }
     public CajaTurno TurnoCaja { get; set; }
     public DateTime FechaPago { get; set; }
-    public bool Estado { get; set; }
+    public bool Estado { get; set; } = true;
     public ICollection<DetallePago> DetallePagos { get; set; } = new List<DetallePago>();
-    public Factura? Factura { get; set; }
+    public Factura Factura { get; set; }
 }

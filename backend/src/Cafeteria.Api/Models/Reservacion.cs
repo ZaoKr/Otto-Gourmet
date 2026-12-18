@@ -1,4 +1,5 @@
 namespace Cafeteria.Api.Models;
+
 public class Reserva
 {
     public int Id { get; set; }
@@ -8,5 +9,5 @@ public class Reserva
     public Mesa Mesa { get; set; }
     public DateTime FechaHora { get; set; }
     public int CantidadPersonas { get; set; }
-    public string Estado { get; set; } = "Pendiente"; 
+    public string Estado { get; set; } = "Pendiente";
 }

@@ -1,4 +1,5 @@
 using Cafeteria.Api.Data;
+using Cafeteria.Api.Dtos;
 using Cafeteria.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,7 @@ public class AdminController : ControladorBase
             return ErrorNoAutorizado();
         }
 
-        if (usuario.Rol != "admin")
+        if (!EsAdmin(usuario))
         {
             return ErrorSoloAdmin();
         }
@@ -31,50 +32,55 @@ public class AdminController : ControladorBase
         DateTime manana = hoy.AddDays(1);
 
         List<Pedido> pedidosHoy = await Db.Pedidos
-            .Where(p => p.CreadoEn >= hoy && p.CreadoEn < manana)
+            .AsNoTracking()
+            .Include(p => p.Estado)
+            .Where(p => p.FechaCreacion >= hoy && p.FechaCreacion < manana)
             .ToListAsync();
 
         List<int> idsPedidosValidos = pedidosHoy
-            .Where(p => p.Estado != "Cancelado")
+            .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
             .Select(p => p.Id)
             .ToList();
 
         List<PedidoItem> itemsHoy = await Db.PedidoItems
+            .AsNoTracking()
             .Include(i => i.Producto)
-            .Where(i => idsPedidosValidos.Contains(i.PedidoId))
+            .Where(i => idsPedidosValidos.Contains(i.IdPedido))
             .ToListAsync();
 
-        var topProductos = itemsHoy
+        List<TopProductoDto> topProductos = itemsHoy
             .GroupBy(i => i.Producto.Nombre)
-            .Select(g => new
+            .Select(g => new TopProductoDto
             {
-                nombre = g.Key,
-                cantidad = g.Sum(i => i.Cantidad)
+                Nombre = g.Key,
+                Cantidad = g.Sum(i => i.Cantidad)
             })
-            .OrderByDescending(x => x.cantidad)
+            .OrderByDescending(x => x.Cantidad)
             .Take(5)
             .ToList();
 
-        int pendientes = await Db.Pedidos.CountAsync(p => p.Estado == "Pendiente");
-        int enPreparacion = await Db.Pedidos.CountAsync(p => p.Estado == "EnPreparacion");
-        int listos = await Db.Pedidos.CountAsync(p => p.Estado == "Listo");
-        int clientes = await Db.Usuarios.CountAsync(u => u.Rol == "cliente");
+        int pendientes = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "Pendiente");
+        int enPreparacion = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "EnPreparacion");
+        int listos = await Db.Pedidos.CountAsync(p => p.Estado.Nombre == "Listo");
+        int clientes = await Db.Clientes.CountAsync();
         int productos = await Db.Productos.CountAsync();
 
         decimal ventasHoy = pedidosHoy
-            .Where(p => p.Estado != "Cancelado")
+            .Where(p => p.Estado == null || p.Estado.Nombre != "Cancelado")
             .Sum(p => p.Total);
 
-        return Ok(new
+        AdminResumenDto resumen = new AdminResumenDto
         {
-            pedidosHoy = pedidosHoy.Count,
-            ventasHoy = Math.Round(ventasHoy, 2),
-            pendientes,
-            enPreparacion,
-            listos,
-            clientes,
-            productos,
-            topProductos
-        });
+            PedidosHoy = pedidosHoy.Count,
+            VentasHoy = Math.Round(ventasHoy, 2),
+            Pendientes = pendientes,
+            EnPreparacion = enPreparacion,
+            Listos = listos,
+            Clientes = clientes,
+            Productos = productos,
+            TopProductos = topProductos
+        };
+
+        return Ok(resumen);
     }
 }

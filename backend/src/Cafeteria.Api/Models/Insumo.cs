@@ -1,4 +1,5 @@
 namespace Cafeteria.Api.Models;
+
 public class Insumo
 {
     public int Id { get; set; }
@@ -8,7 +9,7 @@ public class Insumo
     public decimal StockMinimo { get; set; }
     public bool Estado { get; set; } = true;
     public int UnidadMedidaId { get; set; }
-    public Unidad_Medida UnidadMedida { get; set; } = null!;
+    public Unidad_Medida UnidadMedida { get; set; }
     public ICollection<Receta_Ingrediente> Receta_Ingredientes { get; set; } = new List<Receta_Ingrediente>();
     public ICollection<MovimientoInventario> MovimientosInventario { get; set; } = new List<MovimientoInventario>();
 }
