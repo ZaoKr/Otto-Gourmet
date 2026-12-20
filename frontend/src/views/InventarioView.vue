@@ -210,30 +210,36 @@ onMounted(() => {
 
     <template v-else>
       <section class="bloque">
+        <div class="bloque-encabezado">
         <h3>Unidades de medida (Unidades_Medida)</h3>
-        <p v-if="cargandoUnidades" class="mensaje-estado">Cargando...</p>
+      </div>
+        <p v-if="cargandoUnidades" class="mensaje-estado">Cargando información...</p>
         <p v-else-if="errorUnidades" class="mensaje-error">{{ errorUnidades }}</p>
         <p v-else-if="unidades.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Abreviatura</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="u in unidades" :key="u.id">
-              <td>{{ u.id }}</td>
-              <td>{{ u.nombre }}</td>
-              <td>{{ u.abreviatura }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Abreviatura</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="u in unidades" :key="u.id">
+                <td>{{ u.id }}</td>
+                <td>{{ u.nombre }}</td>
+                <td>{{ u.abreviatura }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="bloque">
+        <div class="bloque-encabezado">
         <h3>Insumos (Insumos)</h3>
+      </div>
         <p v-if="errorInsumos" class="mensaje-error">{{ errorInsumos }}</p>
         <p v-if="mensajeInsumos" class="mensaje-exito">{{ mensajeInsumos }}</p>
 
@@ -259,7 +265,7 @@ onMounted(() => {
               <option value="false">Inactivos</option>
             </select>
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
         <div v-if="esAdmin()">
@@ -301,44 +307,48 @@ onMounted(() => {
           </form>
         </div>
 
-        <p v-if="cargandoInsumos" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoInsumos" class="mensaje-estado">Cargando información...</p>
         <p v-else-if="insumos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Código</th>
-              <th>Nombre</th>
-              <th>Stock</th>
-              <th>Stock mínimo</th>
-              <th>Unidad</th>
-              <th>Estado</th>
-              <th v-if="esAdmin()">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="ins in insumos" :key="ins.id">
-              <td>{{ ins.id }}</td>
-              <td>{{ ins.codigo }}</td>
-              <td>{{ ins.nombre }}</td>
-              <td>{{ ins.stock }}</td>
-              <td>{{ ins.stockMinimo }}</td>
-              <td>{{ ins.unidadMedida }} ({{ ins.abreviatura }})</td>
-              <td>{{ ins.estado ? 'Activo' : 'Inactivo' }}</td>
-              <td v-if="esAdmin()" class="acciones">
-                <button type="button" @click="editarInsumo(ins)">Editar</button>
-                <button type="button" @click="cambiarEstadoInsumo(ins)">
-                  {{ ins.estado ? 'Desactivar' : 'Activar' }}
-                </button>
-                <button type="button" @click="eliminarInsumo(ins.id)">Eliminar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Stock</th>
+                <th>Stock mínimo</th>
+                <th>Unidad</th>
+                <th>Estado</th>
+                <th v-if="esAdmin()">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ins in insumos" :key="ins.id">
+                <td>{{ ins.id }}</td>
+                <td>{{ ins.codigo }}</td>
+                <td>{{ ins.nombre }}</td>
+                <td>{{ ins.stock }}</td>
+                <td>{{ ins.stockMinimo }}</td>
+                <td>{{ ins.unidadMedida }} ({{ ins.abreviatura }})</td>
+                <td>{{ ins.estado ? 'Activo' : 'Inactivo' }}</td>
+                <td v-if="esAdmin()" class="acciones">
+                  <button type="button" class="btn-secundario" @click="editarInsumo(ins)">Editar</button>
+                  <button type="button" class="btn-secundario" @click="cambiarEstadoInsumo(ins)">
+                    {{ ins.estado ? 'Desactivar' : 'Activar' }}
+                  </button>
+                  <button type="button" class="btn-peligro" @click="eliminarInsumo(ins.id)">Eliminar</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="bloque">
+        <div class="bloque-encabezado">
         <h3>Movimientos de inventario (Movimientos_Inventario)</h3>
+      </div>
         <p v-if="errorMovimientos" class="mensaje-error">{{ errorMovimientos }}</p>
         <p v-if="mensajeMovimientos" class="mensaje-exito">{{ mensajeMovimientos }}</p>
 
@@ -397,37 +407,39 @@ onMounted(() => {
             <label for="f-mov-hasta">Hasta</label>
             <input id="f-mov-hasta" v-model="filtroMovHasta" type="date" />
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoMovimientos" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoMovimientos" class="mensaje-estado">Cargando información...</p>
         <p v-else-if="movimientos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fecha</th>
-              <th>Insumo</th>
-              <th>Tipo</th>
-              <th>Cantidad</th>
-              <th>Stock actual</th>
-              <th>Usuario</th>
-              <th>Motivo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="m in movimientos" :key="m.id">
-              <td>{{ m.id }}</td>
-              <td>{{ formatearFecha(m.fecha) }}</td>
-              <td>{{ m.insumo }}</td>
-              <td>{{ m.tipoMovimiento }}</td>
-              <td>{{ m.cantidad }}</td>
-              <td>{{ m.stockActual }}</td>
-              <td>{{ m.usuario }}</td>
-              <td>{{ m.motivo || '-' }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Insumo</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Stock actual</th>
+                <th>Usuario</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="m in movimientos" :key="m.id">
+                <td>{{ m.id }}</td>
+                <td>{{ formatearFecha(m.fecha) }}</td>
+                <td>{{ m.insumo }}</td>
+                <td>{{ m.tipoMovimiento }}</td>
+                <td>{{ m.cantidad }}</td>
+                <td>{{ m.stockActual }}</td>
+                <td>{{ m.usuario }}</td>
+                <td>{{ m.motivo || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

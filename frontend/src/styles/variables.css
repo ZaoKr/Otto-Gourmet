@@ -1,0 +1,43 @@
+﻿:root {
+  /* Brand */
+  --color-fondo: #fbf6f0;
+  --color-fondo-suave: #f3ebe1;
+  --color-superficie: #ffffff;
+  --color-superficie-alt: #fffaf5;
+  --color-texto: #2c241c;
+  --color-texto-suave: #6a5f55;
+  --color-texto-claro: #8a7f75;
+  --color-borde: #e6d9cc;
+  --color-borde-fuerte: #d2c2b2;
+
+  --color-acento: #c46a2b;
+  --color-acento-hover: #a9571f;
+  --color-acento-suave: #f7ede6;
+  --color-acento-borde: #e7cdb8;
+
+  --color-peligro: #b84a3a;
+  --color-peligro-hover: #9c3d30;
+  --color-peligro-suave: #fbf1ef;
+  --color-peligro-borde: #efcdc8;
+
+  --color-exito: #2f7a57;
+  --color-exito-suave: #f0f8f4;
+  --color-exito-borde: #cfe5d8;
+
+  --color-info: #7a5a3a;
+  --color-info-suave: #faf5f0;
+  --color-info-borde: #eadfce;
+
+  /* Typography */
+  --fuente-cuerpo: "Segoe UI", "Trebuchet MS", "Gill Sans", system-ui, -apple-system, sans-serif;
+  --fuente-titulos: Georgia, "Times New Roman", "Palatino Linotype", serif;
+
+  /* Spacing / radius / shadow */
+  --radio: 12px;
+  --radio-sm: 8px;
+  --radio-xs: 6px;
+  --sombra: 0 4px 14px rgba(60, 40, 20, 0.06), 0 1px 3px rgba(60, 40, 20, 0.04);
+  --sombra-hover: 0 8px 24px rgba(60, 40, 20, 0.1), 0 2px 6px rgba(60, 40, 20, 0.05);
+  --transicion: 180ms ease;
+  --contenedor-max: 1240px;
+}

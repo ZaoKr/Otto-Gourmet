@@ -216,22 +216,24 @@ onMounted(() => {
         </template>
 
         <template v-else>
-          <table>
-            <tbody>
-              <tr>
-                <th>ID Turno</th>
-                <td>{{ turnoAbierto.id }}</td>
-                <th>Apertura</th>
-                <td>{{ formatearFecha(turnoAbierto.fechaApertura) }}</td>
-              </tr>
-              <tr>
-                <th>Monto inicial</th>
-                <td>{{ turnoAbierto.montoInicial }}</td>
-                <th>Pagos activos / Total</th>
-                <td>{{ turnoAbierto.cantidadPagos }} / {{ turnoAbierto.totalPagos }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="tabla-contenedor">
+            <table>
+              <tbody>
+                <tr>
+                  <th>ID Turno</th>
+                  <td>{{ turnoAbierto.id }}</td>
+                  <th>Apertura</th>
+                  <td>{{ formatearFecha(turnoAbierto.fechaApertura) }}</td>
+                </tr>
+                <tr>
+                  <th>Monto inicial</th>
+                  <td>{{ turnoAbierto.montoInicial }}</td>
+                  <th>Pagos activos / Total</th>
+                  <td>{{ turnoAbierto.cantidadPagos }} / {{ turnoAbierto.totalPagos }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <form class="formulario-linea separado" @submit.prevent="cerrarCaja">
             <div class="campo">
@@ -267,60 +269,66 @@ onMounted(() => {
             <label for="f-caja-hasta">Hasta</label>
             <input id="f-caja-hasta" v-model="filtroTurnoHasta" type="date" />
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoTurnos" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoTurnos" class="mensaje-estado">Cargando información...</p>
         <p v-else-if="turnos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Empleado</th>
-              <th>Apertura</th>
-              <th>Cierre</th>
-              <th>Inicial</th>
-              <th>Declarado</th>
-              <th>Pagos</th>
-              <th>Total cobrado</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="t in turnos" :key="t.id">
-              <td>{{ t.id }}</td>
-              <td>{{ t.empleado || t.empleadoId }}</td>
-              <td>{{ formatearFecha(t.fechaApertura) }}</td>
-              <td>{{ formatearFecha(t.fechaCierre) }}</td>
-              <td>{{ t.montoInicial }}</td>
-              <td>{{ t.montoFinalDeclarado ?? '-' }}</td>
-              <td>{{ t.cantidadPagos }}</td>
-              <td>{{ t.totalPagos }}</td>
-              <td>{{ t.estado }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Apertura</th>
+                <th>Cierre</th>
+                <th>Inicial</th>
+                <th>Declarado</th>
+                <th>Pagos</th>
+                <th>Total cobrado</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="t in turnos" :key="t.id">
+                <td>{{ t.id }}</td>
+                <td>{{ t.empleado || t.empleadoId }}</td>
+                <td>{{ formatearFecha(t.fechaApertura) }}</td>
+                <td>{{ formatearFecha(t.fechaCierre) }}</td>
+                <td>{{ t.montoInicial }}</td>
+                <td>{{ t.montoFinalDeclarado ?? '-' }}</td>
+                <td>{{ t.cantidadPagos }}</td>
+                <td>{{ t.totalPagos }}</td>
+                <td>{{ t.estado }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="bloque">
+        <div class="bloque-encabezado">
         <h3>Métodos de pago (Metodos_Pago)</h3>
+      </div>
         <p v-if="metodosPago.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Descripción</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="mp in metodosPago" :key="mp.id">
-              <td>{{ mp.id }}</td>
-              <td>{{ mp.nombre }}</td>
-              <td>{{ mp.descripcion || '-' }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="mp in metodosPago" :key="mp.id">
+                <td>{{ mp.id }}</td>
+                <td>{{ mp.nombre }}</td>
+                <td>{{ mp.descripcion || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section v-if="esPersonal()" class="bloque">
@@ -348,42 +356,44 @@ onMounted(() => {
             <input id="pago-turno" v-model="pagoTurnoCajaId" type="number" min="1" />
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th>Método de pago</th>
-                <th>Monto</th>
-                <th>Referencia</th>
-                <th>Quitar</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(det, idx) in detallesPago" :key="idx">
-                <td>
-                  <select v-model="det.metodoPagoId" required>
-                    <option value="" disabled>Selecciona</option>
-                    <option v-for="mp in metodosPago" :key="mp.id" :value="mp.id">
-                      {{ mp.nombre }}
-                    </option>
-                  </select>
-                </td>
-                <td>
-                  <input v-model="det.monto" type="number" step="0.01" min="0.01" required />
-                </td>
-                <td>
-                  <input v-model="det.referencia" type="text" maxlength="255" />
-                </td>
-                <td>
-                  <button type="button" @click="quitarDetalle(idx)" :disabled="detallesPago.length === 1">
-                    Quitar
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>Método de pago</th>
+                  <th>Monto</th>
+                  <th>Referencia</th>
+                  <th>Quitar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(det, idx) in detallesPago" :key="idx">
+                  <td>
+                    <select v-model="det.metodoPagoId" required>
+                      <option value="" disabled>Selecciona</option>
+                      <option v-for="mp in metodosPago" :key="mp.id" :value="mp.id">
+                        {{ mp.nombre }}
+                      </option>
+                    </select>
+                  </td>
+                  <td>
+                    <input v-model="det.monto" type="number" step="0.01" min="0.01" required />
+                  </td>
+                  <td>
+                    <input v-model="det.referencia" type="text" maxlength="255" />
+                  </td>
+                  <td>
+                    <button type="button" class="btn-peligro" @click="quitarDetalle(idx)" :disabled="detallesPago.length === 1">
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="acciones">
-            <button type="button" @click="agregarDetalle">Agregar otro método</button>
+            <button type="button" class="btn-secundario" @click="agregarDetalle">Agregar otro método</button>
             <strong>Suma ingresada: {{ totalDetallesPago }}</strong>
           </div>
 
@@ -394,7 +404,9 @@ onMounted(() => {
       </section>
 
       <section class="bloque">
+        <div class="bloque-encabezado">
         <h3>Listado de pagos (Pagos, Detalle_Pagos)</h3>
+      </div>
         <p v-if="!esPersonal() && errorPagos" class="mensaje-error">{{ errorPagos }}</p>
         <p v-if="!esPersonal() && mensajePagos" class="mensaje-exito">{{ mensajePagos }}</p>
 
@@ -403,50 +415,52 @@ onMounted(() => {
             <label for="f-pago-ped">Filtrar por ID Pedido</label>
             <input id="f-pago-ped" v-model="filtroPagoPedidoId" type="number" min="1" />
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoPagos" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoPagos" class="mensaje-estado">Cargando información...</p>
         <p v-else-if="pagos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Pedido</th>
-              <th>Turno Caja</th>
-              <th>Fecha</th>
-              <th>Total</th>
-              <th>Estado</th>
-              <th>Detalle de pago</th>
-              <th>Factura</th>
-              <th v-if="esAdmin()">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="pg in pagos" :key="pg.id">
-              <td>{{ pg.id }}</td>
-              <td>#{{ pg.pedidoId }}</td>
-              <td>#{{ pg.turnoCajaId }}</td>
-              <td>{{ formatearFecha(pg.fechaPago) }}</td>
-              <td>{{ pg.total }}</td>
-              <td>{{ pg.estado ? 'Activo' : 'Anulado' }}</td>
-              <td>
-                <ul class="lista-simple">
-                  <li v-for="d in pg.detalles" :key="d.metodoPagoId">
-                    {{ d.metodoPago }}: {{ d.monto }}
-                    <span v-if="d.referencia"> ({{ d.referencia }})</span>
-                  </li>
-                </ul>
-              </td>
-              <td>
-                {{ pg.factura ? `${pg.factura.numeroFactura} (${pg.factura.estado})` : 'Sin factura' }}
-              </td>
-              <td v-if="esAdmin()">
-                <button v-if="pg.estado" type="button" @click="anularPago(pg.id)">Anular pago</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pedido</th>
+                <th>Turno Caja</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Detalle de pago</th>
+                <th>Factura</th>
+                <th v-if="esAdmin()">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="pg in pagos" :key="pg.id">
+                <td>{{ pg.id }}</td>
+                <td>#{{ pg.pedidoId }}</td>
+                <td>#{{ pg.turnoCajaId }}</td>
+                <td>{{ formatearFecha(pg.fechaPago) }}</td>
+                <td>{{ pg.total }}</td>
+                <td>{{ pg.estado ? 'Activo' : 'Anulado' }}</td>
+                <td>
+                  <ul class="lista-simple">
+                    <li v-for="d in pg.detalles" :key="d.metodoPagoId">
+                      {{ d.metodoPago }}: {{ d.monto }}
+                      <span v-if="d.referencia"> ({{ d.referencia }})</span>
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  {{ pg.factura ? `${pg.factura.numeroFactura} (${pg.factura.estado})` : 'Sin factura' }}
+                </td>
+                <td v-if="esAdmin()">
+                  <button v-if="pg.estado" type="button" @click="anularPago(pg.id)">Anular pago</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

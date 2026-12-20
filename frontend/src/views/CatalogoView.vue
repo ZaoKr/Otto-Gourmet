@@ -291,7 +291,9 @@ onMounted(() => {
     <h2>Catálogo y recetas</h2>
 
     <section class="bloque">
-      <h3>Categorías (Categorias)</h3>
+      <div class="bloque-encabezado">
+        <h3>Categorías (Categorias)</h3>
+      </div>
       <p v-if="errorCategorias" class="mensaje-error">{{ errorCategorias }}</p>
       <p v-if="mensajeCategorias" class="mensaje-exito">{{ mensajeCategorias }}</p>
 
@@ -314,39 +316,43 @@ onMounted(() => {
         </div>
       </form>
 
-      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando información...</p>
       <p v-else-if="categorias.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Slug</th>
-            <th>Descripción</th>
-            <th>Estado</th>
-            <th>Productos</th>
-            <th v-if="esAdmin()">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="cat in categorias" :key="cat.id">
-            <td>{{ cat.id }}</td>
-            <td>{{ cat.nombre }}</td>
-            <td>{{ cat.slug }}</td>
-            <td>{{ cat.descripcion || '-' }}</td>
-            <td>{{ cat.estado ? 'Activa' : 'Inactiva' }}</td>
-            <td>{{ cat.cantidadProductos }}</td>
-            <td v-if="esAdmin()" class="acciones">
-              <button type="button" @click="editarCategoria(cat)">Editar</button>
-              <button type="button" @click="eliminarCategoria(cat.id)">Eliminar</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Slug</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              <th>Productos</th>
+              <th v-if="esAdmin()">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="cat in categorias" :key="cat.id">
+              <td>{{ cat.id }}</td>
+              <td>{{ cat.nombre }}</td>
+              <td>{{ cat.slug }}</td>
+              <td>{{ cat.descripcion || '-' }}</td>
+              <td>{{ cat.estado ? 'Activa' : 'Inactiva' }}</td>
+              <td>{{ cat.cantidadProductos }}</td>
+              <td v-if="esAdmin()" class="acciones">
+                <button type="button" class="btn-secundario" @click="editarCategoria(cat)">Editar</button>
+                <button type="button" class="btn-peligro" @click="eliminarCategoria(cat.id)">Eliminar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="bloque">
-      <h3>Productos (Productos)</h3>
+      <div class="bloque-encabezado">
+        <h3>Productos (Productos)</h3>
+      </div>
       <p v-if="errorProductos" class="mensaje-error">{{ errorProductos }}</p>
       <p v-if="mensajeProductos" class="mensaje-exito">{{ mensajeProductos }}</p>
 
@@ -366,7 +372,7 @@ onMounted(() => {
           <input id="filtro-disp" v-model="filtroSoloDisponibles" type="checkbox" />
           <label for="filtro-disp">Solo disponibles</label>
         </div>
-        <button type="submit">Filtrar</button>
+        <button type="submit" class="btn-secundario">Filtrar</button>
       </form>
 
       <div v-if="esAdmin()">
@@ -410,102 +416,106 @@ onMounted(() => {
         </form>
       </div>
 
-      <p v-if="cargandoProductos" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoProductos" class="mensaje-estado">Cargando información...</p>
       <p v-else-if="productos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Categoría</th>
-            <th>Precio</th>
-            <th>Disponible</th>
-            <th>Imagen (URL)</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="prod in productos" :key="prod.id">
-            <td>{{ prod.id }}</td>
-            <td>{{ prod.codigo }}</td>
-            <td>{{ prod.nombre }}</td>
-            <td>{{ prod.categoria?.nombre || prod.categoriaId }}</td>
-            <td>{{ prod.precio }}</td>
-            <td>{{ prod.disponible ? 'Sí' : 'No' }}</td>
-            <td>{{ prod.imgUrl || '-' }}</td>
-            <td class="acciones">
-              <button type="button" @click="abrirReceta(prod)">Receta</button>
-              <template v-if="esAdmin()">
-                <button type="button" @click="editarProducto(prod)">Editar</button>
-                <button type="button" @click="cambiarDisponibilidad(prod)">
-                  {{ prod.disponible ? 'Desactivar' : 'Activar' }}
-                </button>
-                <button type="button" @click="eliminarProducto(prod.id)">Eliminar</button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Disponible</th>
+              <th>Imagen (URL)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="prod in productos" :key="prod.id">
+              <td>{{ prod.id }}</td>
+              <td>{{ prod.codigo }}</td>
+              <td>{{ prod.nombre }}</td>
+              <td>{{ prod.categoria?.nombre || prod.categoriaId }}</td>
+              <td>{{ prod.precio }}</td>
+              <td>{{ prod.disponible ? 'Sí' : 'No' }}</td>
+              <td>{{ prod.imgUrl || '-' }}</td>
+              <td class="acciones">
+                <button type="button" class="btn-secundario" @click="abrirReceta(prod)">Receta</button>
+                <template v-if="esAdmin()">
+                  <button type="button" class="btn-secundario" @click="editarProducto(prod)">Editar</button>
+                  <button type="button" class="btn-secundario" @click="cambiarDisponibilidad(prod)">
+                    {{ prod.disponible ? 'Desactivar' : 'Activar' }}
+                  </button>
+                  <button type="button" class="btn-peligro" @click="eliminarProducto(prod.id)">Eliminar</button>
+                </template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section v-if="productoReceta" class="bloque">
       <h3>Receta de: {{ productoReceta.nombre }} (Recetas_Ingredientes)</h3>
-      <p v-if="cargandoReceta" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoReceta" class="mensaje-estado">Cargando información...</p>
       <p v-if="errorReceta" class="mensaje-error">{{ errorReceta }}</p>
       <p v-if="mensajeReceta" class="mensaje-exito">{{ mensajeReceta }}</p>
 
       <template v-if="!cargandoReceta">
         <p v-if="recetaItems.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>Insumo</th>
-              <th>Cantidad requerida</th>
-              <th>Unidad</th>
-              <th v-if="esAdmin()">Quitar</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(item, idx) in recetaItems" :key="idx">
-              <td>
-                <template v-if="esAdmin()">
-                  <select v-if="insumos.length > 0" v-model="item.insumoId">
-                    <option value="" disabled>Selecciona un insumo</option>
-                    <option v-for="ins in insumos" :key="ins.id" :value="ins.id">
-                      {{ ins.nombre }} ({{ ins.abreviatura }})
-                    </option>
-                  </select>
-                  <input v-else v-model="item.insumoId" type="number" min="1" placeholder="ID insumo" />
-                </template>
-                <template v-else>{{ item.insumo }}</template>
-              </td>
-              <td>
-                <input
-                  v-if="esAdmin()"
-                  v-model="item.cantidadRequerida"
-                  type="number"
-                  step="0.001"
-                  min="0.001"
-                />
-                <span v-else>{{ item.cantidadRequerida }}</span>
-              </td>
-              <td>{{ item.unidadMedida }} ({{ item.abreviatura }})</td>
-              <td v-if="esAdmin()">
-                <button type="button" @click="quitarFilaReceta(idx)">Quitar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>Insumo</th>
+                <th>Cantidad requerida</th>
+                <th>Unidad</th>
+                <th v-if="esAdmin()">Quitar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, idx) in recetaItems" :key="idx">
+                <td>
+                  <template v-if="esAdmin()">
+                    <select v-if="insumos.length > 0" v-model="item.insumoId">
+                      <option value="" disabled>Selecciona un insumo</option>
+                      <option v-for="ins in insumos" :key="ins.id" :value="ins.id">
+                        {{ ins.nombre }} ({{ ins.abreviatura }})
+                      </option>
+                    </select>
+                    <input v-else v-model="item.insumoId" type="number" min="1" placeholder="ID insumo" />
+                  </template>
+                  <template v-else>{{ item.insumo }}</template>
+                </td>
+                <td>
+                  <input
+                    v-if="esAdmin()"
+                    v-model="item.cantidadRequerida"
+                    type="number"
+                    step="0.001"
+                    min="0.001"
+                  />
+                  <span v-else>{{ item.cantidadRequerida }}</span>
+                </td>
+                <td>{{ item.unidadMedida }} ({{ item.abreviatura }})</td>
+                <td v-if="esAdmin()">
+                  <button type="button" class="btn-peligro" @click="quitarFilaReceta(idx)">Quitar</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div v-if="esAdmin()" class="acciones">
-          <button type="button" @click="agregarFilaReceta">Agregar ingrediente</button>
-          <button type="button" @click="guardarReceta">Guardar receta</button>
-          <button type="button" @click="eliminarReceta">Eliminar receta</button>
-          <button type="button" @click="productoReceta = null">Cerrar</button>
+          <button type="button" class="btn-secundario" @click="agregarFilaReceta">Agregar ingrediente</button>
+          <button type="button" class="btn-secundario" @click="guardarReceta">Guardar receta</button>
+          <button type="button" class="btn-secundario" @click="eliminarReceta">Eliminar receta</button>
+          <button type="button" class="btn-secundario" @click="productoReceta = null">Cerrar</button>
         </div>
         <div v-else class="acciones">
-          <button type="button" @click="productoReceta = null">Cerrar</button>
+          <button type="button" class="btn-secundario" @click="productoReceta = null">Cerrar</button>
         </div>
       </template>
     </section>

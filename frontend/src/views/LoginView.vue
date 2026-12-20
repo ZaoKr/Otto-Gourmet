@@ -33,10 +33,13 @@ async function iniciarSesion() {
 </script>
 
 <template>
-  <div>
-    <h2>Iniciar sesión</h2>
+  <div class="vista">
+    <div class="vista-encabezado">
+      <h2>Iniciar sesión</h2>
+      <p class="vista-descripcion">Accede al panel operativo con tu cuenta.</p>
+    </div>
 
-    <section class="bloque">
+    <section class="bloque bloque-formulario">
       <p v-if="error" class="mensaje-error">{{ error }}</p>
 
       <form @submit.prevent="iniciarSesion">
@@ -52,7 +55,7 @@ async function iniciarSesion() {
 
         <div class="acciones">
           <button type="submit" :disabled="cargando">
-            {{ cargando ? 'Cargando...' : 'Entrar' }}
+            {{ cargando ? 'Ingresando...' : 'Entrar' }}
           </button>
           <router-link to="/registro">Crear una cuenta nueva</router-link>
         </div>

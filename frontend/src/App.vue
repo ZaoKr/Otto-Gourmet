@@ -22,16 +22,26 @@ async function cerrarSesion() {
   <div class="contenedor">
     <header class="cabecera">
       <div class="cabecera-superior">
-        <h1>Otto-Gourmet</h1>
+        <div class="marca" aria-label="Otto-Gourmet">
+          <h1 class="marca-nombre">Otto<span>-Gourmet</span></h1>
+          <span class="marca-subtitulo">Panel operativo</span>
+        </div>
         <div class="estado-sesion">
           <template v-if="usuarioActual">
-            <span>
-              Sesión: {{ usuarioActual.nombre }} {{ usuarioActual.apellido }} ({{ usuarioActual.rol }})
+            <span class="estado-sesion-texto">
+              <span class="indicador-sesion activa" aria-hidden="true"></span>
+              <span>
+                <span class="estado-sesion-nombre">{{ usuarioActual.nombre }} {{ usuarioActual.apellido }}</span>
+                <span class="estado-sesion-rol">{{ usuarioActual.rol }}</span>
+              </span>
             </span>
-            <button type="button" @click="cerrarSesion">Cerrar sesión</button>
+            <button type="button" class="btn-secundario" @click="cerrarSesion">Cerrar sesión</button>
           </template>
           <template v-else>
-            <span>Sin sesión iniciada</span>
+            <span class="estado-sesion-texto">
+              <span class="indicador-sesion" aria-hidden="true"></span>
+              <span>Sin sesión iniciada</span>
+            </span>
           </template>
         </div>
       </div>
@@ -55,7 +65,8 @@ async function cerrarSesion() {
     </main>
 
     <footer class="pie">
-      Otto-Gourmet - Panel operativo conectado a la API
+      <span class="pie-marca">Otto-Gourmet</span>
+      <span>Panel operativo conectado a la API</span>
     </footer>
   </div>
 </template>
