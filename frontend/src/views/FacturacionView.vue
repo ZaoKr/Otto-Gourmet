@@ -259,7 +259,7 @@ onMounted(() => {
           </div>
         </form>
 
-        <p v-if="cargandoDatos" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoDatos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="datosFiscales.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -367,7 +367,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoFacturas" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoFacturas" class="mensaje-estado">Cargando información</p>
         <p v-else-if="facturas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -396,7 +396,7 @@ onMounted(() => {
                   </template>
                   <template v-else>{{ f.datoFiscalId }}</template>
                 </td>
-                <td>{{ f.estado }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (f.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ f.estado }}</span></td>
                 <td v-if="esAdmin()">
                   <button v-if="f.estado === 'Emitida'" type="button" @click="anularFactura(f.id)">
                     Anular factura

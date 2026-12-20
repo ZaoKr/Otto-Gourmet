@@ -230,7 +230,7 @@ onMounted(() => {
         </form>
       </div>
 
-      <p v-if="cargandoMesas" class="mensaje-estado">Cargando información...</p>
+      <p v-if="cargandoMesas" class="mensaje-estado">Cargando información</p>
       <p v-else-if="mesas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
       <div v-else class="tabla-contenedor">
         <table>
@@ -248,7 +248,7 @@ onMounted(() => {
               <td>{{ mesa.id }}</td>
               <td>{{ mesa.numeroMesa }}</td>
               <td>{{ mesa.capacidad }} personas</td>
-              <td>{{ mesa.estado ? 'Disponible' : 'No disponible' }}</td>
+              <td><span :class="['estado-pill', mesa.estado ? 'estado-pill--disponible' : 'estado-pill--nodisponible']">{{ mesa.estado ? 'Disponible' : 'No disponible' }}</span></td>
               <td v-if="esPersonal()" class="acciones">
                 <button type="button" class="btn-secundario" @click="cambiarEstadoMesa(mesa)">
                   {{ mesa.estado ? 'Marcar no disponible' : 'Marcar disponible' }}
@@ -319,7 +319,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoReservas" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoReservas" class="mensaje-estado">Cargando información</p>
         <p v-else-if="reservas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -341,7 +341,7 @@ onMounted(() => {
                 <td>Mesa {{ r.numeroMesa }}</td>
                 <td>{{ formatearFecha(r.fechaHora) }}</td>
                 <td>{{ r.cantidadPersonas }}</td>
-                <td>{{ r.estado }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (r.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ r.estado }}</span></td>
                 <td class="acciones">
                   <button
                     v-if="esPersonal() && r.estado === 'Pendiente'"

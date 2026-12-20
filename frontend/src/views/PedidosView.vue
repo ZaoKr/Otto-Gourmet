@@ -320,7 +320,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargando" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargando" class="mensaje-estado">Cargando información</p>
         <p v-else-if="pedidos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -352,7 +352,7 @@ onMounted(() => {
                   </div>
                 </td>
                 <td>{{ p.metodoPago }}</td>
-                <td>{{ p.estado }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (p.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ p.estado }}</span></td>
                 <td>{{ p.total }}</td>
                 <td>
                   <div v-if="p.notas">General: {{ p.notas }}</div>

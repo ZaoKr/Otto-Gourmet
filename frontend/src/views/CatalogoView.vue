@@ -316,7 +316,7 @@ onMounted(() => {
         </div>
       </form>
 
-      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando información...</p>
+      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando información</p>
       <p v-else-if="categorias.length === 0" class="mensaje-estado">No hay registros todavía.</p>
       <div v-else class="tabla-contenedor">
         <table>
@@ -416,7 +416,7 @@ onMounted(() => {
         </form>
       </div>
 
-      <p v-if="cargandoProductos" class="mensaje-estado">Cargando información...</p>
+      <p v-if="cargandoProductos" class="mensaje-estado">Cargando información</p>
       <p v-else-if="productos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
       <div v-else class="tabla-contenedor">
         <table>
@@ -459,7 +459,7 @@ onMounted(() => {
 
     <section v-if="productoReceta" class="bloque">
       <h3>Receta de: {{ productoReceta.nombre }} (Recetas_Ingredientes)</h3>
-      <p v-if="cargandoReceta" class="mensaje-estado">Cargando información...</p>
+      <p v-if="cargandoReceta" class="mensaje-estado">Cargando información</p>
       <p v-if="errorReceta" class="mensaje-error">{{ errorReceta }}</p>
       <p v-if="mensajeReceta" class="mensaje-exito">{{ mensajeReceta }}</p>
 

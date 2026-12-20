@@ -272,7 +272,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoTurnos" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoTurnos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="turnos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -299,7 +299,7 @@ onMounted(() => {
                 <td>{{ t.montoFinalDeclarado ?? '-' }}</td>
                 <td>{{ t.cantidadPagos }}</td>
                 <td>{{ t.totalPagos }}</td>
-                <td>{{ t.estado }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (t.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ t.estado }}</span></td>
               </tr>
             </tbody>
           </table>
@@ -418,7 +418,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoPagos" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoPagos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="pagos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -442,7 +442,7 @@ onMounted(() => {
                 <td>#{{ pg.turnoCajaId }}</td>
                 <td>{{ formatearFecha(pg.fechaPago) }}</td>
                 <td>{{ pg.total }}</td>
-                <td>{{ pg.estado ? 'Activo' : 'Anulado' }}</td>
+                <td><span :class="['estado-pill', pg.estado ? 'estado-pill--activo' : 'estado-pill--anulado']">{{ pg.estado ? 'Activo' : 'Anulado' }}</span></td>
                 <td>
                   <ul class="lista-simple">
                     <li v-for="d in pg.detalles" :key="d.metodoPagoId">

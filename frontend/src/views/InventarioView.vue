@@ -213,7 +213,7 @@ onMounted(() => {
         <div class="bloque-encabezado">
         <h3>Unidades de medida (Unidades_Medida)</h3>
       </div>
-        <p v-if="cargandoUnidades" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoUnidades" class="mensaje-estado">Cargando información</p>
         <p v-else-if="errorUnidades" class="mensaje-error">{{ errorUnidades }}</p>
         <p v-else-if="unidades.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
@@ -307,7 +307,7 @@ onMounted(() => {
           </form>
         </div>
 
-        <p v-if="cargandoInsumos" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoInsumos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="insumos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
@@ -331,7 +331,7 @@ onMounted(() => {
                 <td>{{ ins.stock }}</td>
                 <td>{{ ins.stockMinimo }}</td>
                 <td>{{ ins.unidadMedida }} ({{ ins.abreviatura }})</td>
-                <td>{{ ins.estado ? 'Activo' : 'Inactivo' }}</td>
+                <td><span :class="['estado-pill', ins.estado ? 'estado-pill--disponible' : 'estado-pill--inactivo']">{{ ins.estado ? 'Activo' : 'Inactivo' }}</span></td>
                 <td v-if="esAdmin()" class="acciones">
                   <button type="button" class="btn-secundario" @click="editarInsumo(ins)">Editar</button>
                   <button type="button" class="btn-secundario" @click="cambiarEstadoInsumo(ins)">
@@ -410,7 +410,7 @@ onMounted(() => {
           <button type="submit" class="btn-secundario">Filtrar</button>
         </form>
 
-        <p v-if="cargandoMovimientos" class="mensaje-estado">Cargando información...</p>
+        <p v-if="cargandoMovimientos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="movimientos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
         <table>
