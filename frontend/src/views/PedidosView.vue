@@ -177,11 +177,11 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Pedidos</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Pedidos</span></h2>
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Estados de pedido (Estados_Pedido)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Estados de pedido (Estados_Pedido)</span></h3>
       </div>
       <p v-if="estados.length === 0" class="mensaje-estado">No hay registros todavía.</p>
       <div v-else class="tabla-contenedor">
@@ -211,7 +211,7 @@ onMounted(() => {
     <template v-else>
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Nuevo pedido (Pedidos, Pedidos_Mesas, Pedidos_Items, Pedidos_Items_Notas)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Nuevo pedido (Pedidos, Pedidos_Mesas, Pedidos_Items, Pedidos_Items_Notas)</span></h3>
       </div>
         <p v-if="error" class="mensaje-error">{{ error }}</p>
         <p v-if="mensaje" class="mensaje-exito">{{ mensaje }}</p>
@@ -254,7 +254,7 @@ onMounted(() => {
             <input id="ped-notas" v-model="notasGenerales" type="text" maxlength="255" />
           </div>
 
-          <h3>Productos del pedido</h3>
+          <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Productos del pedido</span></h3>
           <div class="tabla-contenedor">
             <table>
               <thead>
@@ -282,9 +282,7 @@ onMounted(() => {
                     <input v-model="item.notas" type="text" maxlength="150" />
                   </td>
                   <td>
-                    <button type="button" class="btn-peligro" @click="quitarItem(idx)" :disabled="itemsNuevo.length === 1">
-                      Quitar
-                    </button>
+                    <button type="button" class="btn-peligro" @click="quitarItem(idx)" :disabled="itemsNuevo.length === 1"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Quitar</span></button>
                   </td>
                 </tr>
               </tbody>
@@ -292,19 +290,19 @@ onMounted(() => {
           </div>
 
           <div class="acciones">
-            <button type="button" class="btn-secundario" @click="agregarItem">Agregar otro producto</button>
+            <button type="button" class="btn-secundario" @click="agregarItem"><span class="icono icono-agregar" aria-hidden="true"></span><span>Agregar otro producto</span></button>
             <strong>Total estimado: {{ totalCalculado }}</strong>
           </div>
 
           <div class="acciones">
-            <button type="submit">Crear pedido</button>
+            <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Crear pedido</span></button>
           </div>
         </form>
       </section>
 
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Lista de pedidos</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Lista de pedidos</span></h3>
       </div>
 
         <form class="formulario-linea" @submit.prevent="cargarPedidos">
@@ -317,7 +315,7 @@ onMounted(() => {
               </option>
             </select>
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <p v-if="cargando" class="mensaje-estado">Cargando información</p>
@@ -386,7 +384,7 @@ onMounted(() => {
                           Mesa {{ m.numeroMesa }}
                         </label>
                       </div>
-                      <button type="button" class="btn-secundario" @click="asignarMesa(p.id)">Guardar mesas</button>
+                      <button type="button" class="btn-secundario" @click="asignarMesa(p.id)"><span class="icono icono-guardar" aria-hidden="true"></span><span>Guardar mesas</span></button>
                     </template>
                   </div>
                 </td>

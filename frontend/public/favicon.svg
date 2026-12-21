@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <style>
+      .plate{fill:none;stroke:#c46a2b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+      .accent{fill:#c46a2b}
+    </style>
+  </defs>
+  <circle cx="32" cy="34" r="20" class="plate"/>
+  <circle cx="32" cy="34" r="13" class="plate"/>
+  <circle cx="32" cy="34" r="3" fill="none" stroke="#c46a2b" stroke-width="2"/>
+  <path class="plate" d="M18 12v14M14 12v6c0 2.2 1.8 4 4 4s4-1.8 4-4v-6"/>
+  <path class="plate" d="M46 12v10M46 22c2.2 0 4-1.8 4-4v-6M46 22v16"/>
+  <path class="plate" d="M24 50h16"/>
+</svg>

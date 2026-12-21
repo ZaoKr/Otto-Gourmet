@@ -35,7 +35,7 @@ async function iniciarSesion() {
 <template>
   <div class="vista">
     <div class="vista-encabezado">
-      <h2>Iniciar sesión</h2>
+      <h2 class="titulo-con-icono"><span class="icono icono-login" aria-hidden="true"></span><span>Iniciar sesión</span></h2>
       <p class="vista-descripcion">Accede al panel operativo con tu cuenta.</p>
     </div>
 

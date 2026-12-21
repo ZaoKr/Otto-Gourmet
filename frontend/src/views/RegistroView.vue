@@ -57,7 +57,7 @@ async function registrar() {
 <template>
   <div class="vista">
     <div class="vista-encabezado">
-      <h2>Registro de usuario</h2>
+      <h2 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Registro de usuario</span></h2>
       <p class="vista-descripcion">Crea una cuenta para realizar pedidos y reservas.</p>
     </div>
 

@@ -48,13 +48,13 @@ onMounted(() => {
 <template>
   <div class="vista">
     <div class="vista-encabezado">
-      <h2>Inicio</h2>
+      <h2 class="titulo-con-icono"><span class="icono icono-inicio" aria-hidden="true"></span><span>Inicio</span></h2>
       <p class="vista-descripcion">Resumen operativo y estado general del sistema.</p>
     </div>
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Estado del servidor</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Estado del servidor</span></h3>
       </div>
       <p v-if="cargandoEstado" class="mensaje-estado">Cargando información del servidor...</p>
       <p v-else-if="errorEstado" class="mensaje-error">{{ errorEstado }}</p>
@@ -81,7 +81,7 @@ onMounted(() => {
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Resumen del día (administrador)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Resumen del día (administrador)</span></h3>
       </div>
       <p v-if="!usuarioActual" class="aviso-info">
         Inicia sesión para consultar las operaciones del restaurante.
@@ -93,33 +93,17 @@ onMounted(() => {
         <p v-if="cargandoResumen" class="mensaje-estado">Cargando resumen del día...</p>
         <p v-else-if="errorResumen" class="mensaje-error">{{ errorResumen }}</p>
         <template v-else-if="resumenAdmin">
-          <div class="tabla-contenedor">
-            <table>
-              <tbody>
-                <tr>
-                  <th>Pedidos hoy</th>
-                  <td>{{ resumenAdmin.pedidosHoy }}</td>
-                  <th>Ventas hoy</th>
-                  <td>{{ resumenAdmin.ventasHoy }}</td>
-                </tr>
-                <tr>
-                  <th>Pendientes</th>
-                  <td>{{ resumenAdmin.pendientes }}</td>
-                  <th>En preparación</th>
-                  <td>{{ resumenAdmin.enPreparacion }}</td>
-                </tr>
-                <tr>
-                  <th>Listos</th>
-                  <td>{{ resumenAdmin.listos }}</td>
-                  <th>Clientes / Productos</th>
-                  <td>{{ resumenAdmin.clientes }} / {{ resumenAdmin.productos }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="resumen-cards">
+            <div class="resumen-card"><span class="resumen-label">Pedidos hoy</span><strong class="resumen-valor">{{ resumenAdmin.pedidosHoy }}</strong></div>
+            <div class="resumen-card"><span class="resumen-label">Ventas hoy</span><strong class="resumen-valor">{{ resumenAdmin.ventasHoy }}</strong></div>
+            <div class="resumen-card"><span class="resumen-label">Pendientes</span><strong class="resumen-valor">{{ resumenAdmin.pendientes }}</strong></div>
+            <div class="resumen-card"><span class="resumen-label">En preparación</span><strong class="resumen-valor">{{ resumenAdmin.enPreparacion }}</strong></div>
+            <div class="resumen-card"><span class="resumen-label">Listos</span><strong class="resumen-valor">{{ resumenAdmin.listos }}</strong></div>
+            <div class="resumen-card"><span class="resumen-label">Clientes / Productos</span><strong class="resumen-valor">{{ resumenAdmin.clientes }} / {{ resumenAdmin.productos }}</strong></div>
           </div>
 
           <div class="bloque-seccion">
-            <h3>Productos más vendidos hoy</h3>
+            <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Productos más vendidos hoy</span></h3>
             <p v-if="resumenAdmin.topProductos.length === 0" class="mensaje-estado">
               No hay ventas registradas hoy.
             </p>

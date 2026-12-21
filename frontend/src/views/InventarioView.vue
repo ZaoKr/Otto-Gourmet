@@ -202,7 +202,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Inventario</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-inventario" aria-hidden="true"></span><span>Inventario</span></h2>
 
     <p v-if="!esPersonal()" class="aviso-info">
       Inicia sesión como mesero, cajero o administrador para consultar y gestionar el inventario.
@@ -211,7 +211,7 @@ onMounted(() => {
     <template v-else>
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Unidades de medida (Unidades_Medida)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Unidades de medida (Unidades_Medida)</span></h3>
       </div>
         <p v-if="cargandoUnidades" class="mensaje-estado">Cargando información</p>
         <p v-else-if="errorUnidades" class="mensaje-error">{{ errorUnidades }}</p>
@@ -238,7 +238,7 @@ onMounted(() => {
 
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Insumos (Insumos)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Insumos (Insumos)</span></h3>
       </div>
         <p v-if="errorInsumos" class="mensaje-error">{{ errorInsumos }}</p>
         <p v-if="mensajeInsumos" class="mensaje-exito">{{ mensajeInsumos }}</p>
@@ -265,11 +265,11 @@ onMounted(() => {
               <option value="false">Inactivos</option>
             </select>
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <div v-if="esAdmin()">
-          <h3>{{ insumoEditandoId ? 'Editar insumo' : 'Nuevo insumo' }}</h3>
+          <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>{{ insumoEditandoId ? 'Editar insumo' : 'Nuevo insumo' }}</span></h3>
           <form class="formulario-linea" @submit.prevent="guardarInsumo">
             <div class="campo">
               <label for="ins-codigo">Código (opcional)</label>
@@ -302,7 +302,7 @@ onMounted(() => {
             </div>
             <div class="acciones">
               <button type="submit">{{ insumoEditandoId ? 'Guardar insumo' : 'Crear insumo' }}</button>
-              <button v-if="insumoEditandoId" type="button" @click="limpiarFormInsumo">Cancelar</button>
+              <button v-if="insumoEditandoId" type="button" @click="limpiarFormInsumo"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
             </div>
           </form>
         </div>
@@ -333,11 +333,11 @@ onMounted(() => {
                 <td>{{ ins.unidadMedida }} ({{ ins.abreviatura }})</td>
                 <td><span :class="['estado-pill', ins.estado ? 'estado-pill--disponible' : 'estado-pill--inactivo']">{{ ins.estado ? 'Activo' : 'Inactivo' }}</span></td>
                 <td v-if="esAdmin()" class="acciones">
-                  <button type="button" class="btn-secundario" @click="editarInsumo(ins)">Editar</button>
+                  <button type="button" class="btn-secundario" @click="editarInsumo(ins)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
                   <button type="button" class="btn-secundario" @click="cambiarEstadoInsumo(ins)">
                     {{ ins.estado ? 'Desactivar' : 'Activar' }}
                   </button>
-                  <button type="button" class="btn-peligro" @click="eliminarInsumo(ins.id)">Eliminar</button>
+                  <button type="button" class="btn-peligro" @click="eliminarInsumo(ins.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
                 </td>
               </tr>
             </tbody>
@@ -347,7 +347,7 @@ onMounted(() => {
 
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Movimientos de inventario (Movimientos_Inventario)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-inventario" aria-hidden="true"></span><span>Movimientos de inventario (Movimientos_Inventario)</span></h3>
       </div>
         <p v-if="errorMovimientos" class="mensaje-error">{{ errorMovimientos }}</p>
         <p v-if="mensajeMovimientos" class="mensaje-exito">{{ mensajeMovimientos }}</p>
@@ -378,10 +378,10 @@ onMounted(() => {
             <label for="mov-motivo">Motivo</label>
             <input id="mov-motivo" v-model="movMotivo" type="text" />
           </div>
-          <button type="submit">Registrar movimiento</button>
+          <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Registrar movimiento</span></button>
         </form>
 
-        <h3>Historial de movimientos</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-inventario" aria-hidden="true"></span><span>Historial de movimientos</span></h3>
         <form class="formulario-linea" @submit.prevent="cargarMovimientos">
           <div class="campo">
             <label for="f-mov-insumo">Insumo</label>
@@ -407,7 +407,7 @@ onMounted(() => {
             <label for="f-mov-hasta">Hasta</label>
             <input id="f-mov-hasta" v-model="filtroMovHasta" type="date" />
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <p v-if="cargandoMovimientos" class="mensaje-estado">Cargando información</p>

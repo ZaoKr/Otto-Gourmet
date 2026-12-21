@@ -116,13 +116,13 @@ onMounted(() => {
 <template>
   <div class="vista">
     <div class="vista-encabezado">
-      <h2>Perfil, sesiones y personal</h2>
+      <h2 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Perfil, sesiones y personal</span></h2>
       <p class="vista-descripcion">Consulta tu cuenta activa y administra el personal del restaurante.</p>
     </div>
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Usuario actual (Usuarios)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Usuario actual (Usuarios)</span></h3>
       </div>
       <p v-if="!tokenActual" class="aviso-info">
         No hay sesión iniciada.
@@ -168,15 +168,15 @@ onMounted(() => {
         </div>
 
         <div class="acciones separado">
-          <button type="button" class="btn-secundario" @click="cargarPerfil" :disabled="cargando">Actualizar perfil</button>
-          <button type="button" class="btn-peligro" @click="cerrarSesion">Cerrar sesión</button>
+          <button type="button" class="btn-secundario" @click="cargarPerfil" :disabled="cargando"><span class="icono icono-guardar" aria-hidden="true"></span><span>Actualizar perfil</span></button>
+          <button type="button" class="btn-peligro" @click="cerrarSesion"><span class="icono icono-cerrar-sesion" aria-hidden="true"></span><span>Cerrar sesión</span></button>
         </div>
       </template>
     </section>
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Sesión activa (Sesiones)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Sesión activa (Sesiones)</span></h3>
       </div>
       <p v-if="!tokenActual" class="mensaje-estado">No hay sesión activa.</p>
       <div v-else class="tabla-contenedor">
@@ -205,7 +205,7 @@ onMounted(() => {
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Personal y roles (Empleados, Empleados_Roles, Roles)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Personal y roles (Empleados, Empleados_Roles, Roles)</span></h3>
       </div>
       <template v-if="esAdmin()">
         <p v-if="errorPersonal" class="mensaje-error">{{ errorPersonal }}</p>
@@ -243,7 +243,7 @@ onMounted(() => {
                   </div>
                 </td>
                 <td class="acciones">
-                  <button type="button" class="btn-secundario" @click="guardarRoles(emp.usuarioId)">Guardar roles</button>
+                  <button type="button" class="btn-secundario" @click="guardarRoles(emp.usuarioId)"><span class="icono icono-guardar" aria-hidden="true"></span><span>Guardar roles</span></button>
                 </td>
               </tr>
             </tbody>

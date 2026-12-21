@@ -192,7 +192,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Caja y pagos</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-caja" aria-hidden="true"></span><span>Caja y pagos</span></h2>
 
     <p v-if="!usuarioActual" class="aviso-info">
       Inicia sesión para consultar pagos o gestionar turnos de caja.
@@ -200,7 +200,7 @@ onMounted(() => {
 
     <template v-else>
       <section v-if="esPersonal()" class="bloque">
-        <h3>Turno de caja actual (Cajas_Turnos)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-caja" aria-hidden="true"></span><span>Turno de caja actual (Cajas_Turnos)</span></h3>
         <p v-if="errorCaja" class="mensaje-error">{{ errorCaja }}</p>
         <p v-if="mensajeCaja" class="mensaje-exito">{{ mensajeCaja }}</p>
 
@@ -211,7 +211,7 @@ onMounted(() => {
               <label for="caja-ini">Monto inicial</label>
               <input id="caja-ini" v-model="montoInicial" type="number" step="0.01" min="0" required />
             </div>
-            <button type="submit">Abrir caja</button>
+            <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Abrir caja</span></button>
           </form>
         </template>
 
@@ -247,11 +247,11 @@ onMounted(() => {
                 required
               />
             </div>
-            <button type="submit">Cerrar caja actual</button>
+            <button type="submit"><span class="icono icono-guardar" aria-hidden="true"></span><span>Cerrar caja actual</span></button>
           </form>
         </template>
 
-        <h3>Historial de turnos</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Historial de turnos</span></h3>
         <form class="formulario-linea" @submit.prevent="cargarTurnos">
           <div class="campo">
             <label for="f-caja-estado">Estado</label>
@@ -269,7 +269,7 @@ onMounted(() => {
             <label for="f-caja-hasta">Hasta</label>
             <input id="f-caja-hasta" v-model="filtroTurnoHasta" type="date" />
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <p v-if="cargandoTurnos" class="mensaje-estado">Cargando información</p>
@@ -308,7 +308,7 @@ onMounted(() => {
 
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Métodos de pago (Metodos_Pago)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-caja" aria-hidden="true"></span><span>Métodos de pago (Metodos_Pago)</span></h3>
       </div>
         <p v-if="metodosPago.length === 0" class="mensaje-estado">No hay registros todavía.</p>
         <div v-else class="tabla-contenedor">
@@ -332,7 +332,7 @@ onMounted(() => {
       </section>
 
       <section v-if="esPersonal()" class="bloque">
-        <h3>Registrar pago (Pagos, Detalle_Pagos)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-caja" aria-hidden="true"></span><span>Registrar pago (Pagos, Detalle_Pagos)</span></h3>
         <p v-if="errorPagos" class="mensaje-error">{{ errorPagos }}</p>
         <p v-if="mensajePagos" class="mensaje-exito">{{ mensajePagos }}</p>
 
@@ -383,9 +383,7 @@ onMounted(() => {
                     <input v-model="det.referencia" type="text" maxlength="255" />
                   </td>
                   <td>
-                    <button type="button" class="btn-peligro" @click="quitarDetalle(idx)" :disabled="detallesPago.length === 1">
-                      Quitar
-                    </button>
+                    <button type="button" class="btn-peligro" @click="quitarDetalle(idx)" :disabled="detallesPago.length === 1"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Quitar</span></button>
                   </td>
                 </tr>
               </tbody>
@@ -393,19 +391,19 @@ onMounted(() => {
           </div>
 
           <div class="acciones">
-            <button type="button" class="btn-secundario" @click="agregarDetalle">Agregar otro método</button>
+            <button type="button" class="btn-secundario" @click="agregarDetalle"><span class="icono icono-agregar" aria-hidden="true"></span><span>Agregar otro método</span></button>
             <strong>Suma ingresada: {{ totalDetallesPago }}</strong>
           </div>
 
           <div class="acciones">
-            <button type="submit">Registrar pago</button>
+            <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Registrar pago</span></button>
           </div>
         </form>
       </section>
 
       <section class="bloque">
         <div class="bloque-encabezado">
-        <h3>Listado de pagos (Pagos, Detalle_Pagos)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-caja" aria-hidden="true"></span><span>Listado de pagos (Pagos, Detalle_Pagos)</span></h3>
       </div>
         <p v-if="!esPersonal() && errorPagos" class="mensaje-error">{{ errorPagos }}</p>
         <p v-if="!esPersonal() && mensajePagos" class="mensaje-exito">{{ mensajePagos }}</p>
@@ -415,7 +413,7 @@ onMounted(() => {
             <label for="f-pago-ped">Filtrar por ID Pedido</label>
             <input id="f-pago-ped" v-model="filtroPagoPedidoId" type="number" min="1" />
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <p v-if="cargandoPagos" class="mensaje-estado">Cargando información</p>
@@ -455,7 +453,7 @@ onMounted(() => {
                   {{ pg.factura ? `${pg.factura.numeroFactura} (${pg.factura.estado})` : 'Sin factura' }}
                 </td>
                 <td v-if="esAdmin()">
-                  <button v-if="pg.estado" type="button" @click="anularPago(pg.id)">Anular pago</button>
+                  <button v-if="pg.estado" type="button" @click="anularPago(pg.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Anular pago</span></button>
                 </td>
               </tr>
             </tbody>

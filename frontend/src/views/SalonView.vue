@@ -187,11 +187,11 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Salón y reservaciones</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Salón y reservaciones</span></h2>
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Mesas (Mesas)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Mesas (Mesas)</span></h3>
       </div>
       <p v-if="errorMesas" class="mensaje-error">{{ errorMesas }}</p>
       <p v-if="mensajeMesas" class="mensaje-exito">{{ mensajeMesas }}</p>
@@ -205,11 +205,11 @@ onMounted(() => {
             <option value="false">No disponibles</option>
           </select>
         </div>
-        <button type="submit" class="btn-secundario">Filtrar</button>
+        <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
       </form>
 
       <div v-if="esAdmin()">
-        <h3>{{ mesaEditandoId ? 'Editar mesa' : 'Nueva mesa' }}</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>{{ mesaEditandoId ? 'Editar mesa' : 'Nueva mesa' }}</span></h3>
         <form class="formulario-linea" @submit.prevent="guardarMesa">
           <div class="campo">
             <label for="mesa-num">Número de mesa</label>
@@ -225,7 +225,7 @@ onMounted(() => {
           </div>
           <div class="acciones">
             <button type="submit">{{ mesaEditandoId ? 'Guardar mesa' : 'Crear mesa' }}</button>
-            <button v-if="mesaEditandoId" type="button" @click="limpiarFormMesa">Cancelar</button>
+            <button v-if="mesaEditandoId" type="button" @click="limpiarFormMesa"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
           </div>
         </form>
       </div>
@@ -254,8 +254,8 @@ onMounted(() => {
                   {{ mesa.estado ? 'Marcar no disponible' : 'Marcar disponible' }}
                 </button>
                 <template v-if="esAdmin()">
-                  <button type="button" class="btn-secundario" @click="editarMesa(mesa)">Editar</button>
-                  <button type="button" class="btn-peligro" @click="eliminarMesa(mesa.id)">Eliminar</button>
+                  <button type="button" class="btn-secundario" @click="editarMesa(mesa)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
+                  <button type="button" class="btn-peligro" @click="eliminarMesa(mesa.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
                 </template>
               </td>
             </tr>
@@ -266,7 +266,7 @@ onMounted(() => {
 
     <section class="bloque">
       <div class="bloque-encabezado">
-        <h3>Reservaciones (Reservaciones)</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Reservaciones (Reservaciones)</span></h3>
       </div>
       <p v-if="!usuarioActual" class="aviso-info">
         Inicia sesión para crear o consultar reservaciones.
@@ -297,10 +297,10 @@ onMounted(() => {
             <label for="res-personas">Personas</label>
             <input id="res-personas" v-model="resCantidadPersonas" type="number" min="1" max="50" required />
           </div>
-          <button type="submit">Crear reservación</button>
+          <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Crear reservación</span></button>
         </form>
 
-        <h3>Lista de reservaciones</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Lista de reservaciones</span></h3>
         <form class="formulario-linea" @submit.prevent="cargarReservas">
           <div class="campo">
             <label for="f-res-fecha">Fecha</label>
@@ -316,7 +316,7 @@ onMounted(() => {
               <option value="Cancelada">Cancelada</option>
             </select>
           </div>
-          <button type="submit" class="btn-secundario">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
         <p v-if="cargandoReservas" class="mensaje-estado">Cargando información</p>
@@ -361,12 +361,8 @@ onMounted(() => {
                     v-if="r.estado === 'Pendiente' || r.estado === 'Confirmada'"
                     type="button"
                     @click="cambiarEstadoReserva(r.id, 'Cancelada')"
-                  >
-                    Cancelar
-                  </button>
-                  <button v-if="esAdmin()" type="button" @click="eliminarReserva(r.id)">
-                    Eliminar
-                  </button>
+                  ><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
+                  <button v-if="esAdmin()" type="button" @click="eliminarReserva(r.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
                 </td>
               </tr>
             </tbody>
