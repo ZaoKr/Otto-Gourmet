@@ -114,124 +114,141 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <h2>Perfil, sesiones y personal</h2>
+  <div class="vista">
+    <div class="vista-encabezado">
+      <h2 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Perfil, sesiones y personal</span></h2>
+      <p class="vista-descripcion">Consulta tu cuenta activa y administra el personal del restaurante.</p>
+    </div>
 
     <section class="bloque">
-      <h3>Usuario actual (Usuarios)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Usuario actual (Usuarios)</span></h3>
+      </div>
       <p v-if="!tokenActual" class="aviso-info">
         No hay sesión iniciada.
         <router-link to="/login">Ir a iniciar sesión</router-link>
       </p>
       <template v-else>
-        <p v-if="cargando" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargando" class="mensaje-estado">Cargando perfil...</p>
         <p v-if="error" class="mensaje-error">{{ error }}</p>
         <p v-if="mensaje" class="mensaje-exito">{{ mensaje }}</p>
 
-        <table v-if="perfil || usuarioActual">
-          <tbody>
-            <tr>
-              <th>ID</th>
-              <td>{{ (perfil || usuarioActual).id }}</td>
-            </tr>
-            <tr>
-              <th>Nombre completo</th>
-              <td>{{ (perfil || usuarioActual).nombre }} {{ (perfil || usuarioActual).apellido }}</td>
-            </tr>
-            <tr>
-              <th>Correo</th>
-              <td>{{ (perfil || usuarioActual).email }}</td>
-            </tr>
-            <tr>
-              <th>ID Género</th>
-              <td>{{ (perfil || usuarioActual).generoId ?? 'No definido' }}</td>
-            </tr>
-            <tr>
-              <th>Rol efectivo</th>
-              <td>{{ (perfil || usuarioActual).rol }}</td>
-            </tr>
-            <tr>
-              <th>Es cliente / Es empleado</th>
-              <td>
-                {{ (perfil || usuarioActual).esCliente ? 'Sí' : 'No' }} /
-                {{ (perfil || usuarioActual).esEmpleado ? 'Sí' : 'No' }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-if="perfil || usuarioActual" class="tabla-contenedor">
+          <table>
+            <tbody>
+              <tr>
+                <th>ID</th>
+                <td>{{ (perfil || usuarioActual).id }}</td>
+              </tr>
+              <tr>
+                <th>Nombre completo</th>
+                <td>{{ (perfil || usuarioActual).nombre }} {{ (perfil || usuarioActual).apellido }}</td>
+              </tr>
+              <tr>
+                <th>Correo</th>
+                <td>{{ (perfil || usuarioActual).email }}</td>
+              </tr>
+              <tr>
+                <th>ID Género</th>
+                <td>{{ (perfil || usuarioActual).generoId ?? 'No definido' }}</td>
+              </tr>
+              <tr>
+                <th>Rol efectivo</th>
+                <td>{{ (perfil || usuarioActual).rol }}</td>
+              </tr>
+              <tr>
+                <th>Es cliente / Es empleado</th>
+                <td>
+                  {{ (perfil || usuarioActual).esCliente ? 'Sí' : 'No' }} /
+                  {{ (perfil || usuarioActual).esEmpleado ? 'Sí' : 'No' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="acciones separado">
-          <button type="button" @click="cargarPerfil" :disabled="cargando">Actualizar perfil</button>
-          <button type="button" @click="cerrarSesion">Cerrar sesión</button>
+          <button type="button" class="btn-secundario" @click="cargarPerfil" :disabled="cargando"><span class="icono icono-guardar" aria-hidden="true"></span><span>Actualizar perfil</span></button>
+          <button type="button" class="btn-peligro" @click="cerrarSesion"><span class="icono icono-cerrar-sesion" aria-hidden="true"></span><span>Cerrar sesión</span></button>
         </div>
       </template>
     </section>
 
     <section class="bloque">
-      <h3>Sesión activa (Sesiones)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>Sesión activa (Sesiones)</span></h3>
+      </div>
       <p v-if="!tokenActual" class="mensaje-estado">No hay sesión activa.</p>
-      <table v-else>
-        <tbody>
-          <tr>
-            <th>Token Bearer</th>
-            <td>{{ tokenActual }}</td>
-          </tr>
-          <tr v-if="sesionDetalle">
-            <th>ID de sesión</th>
-            <td>{{ sesionDetalle.id }}</td>
-          </tr>
-          <tr v-if="sesionDetalle">
-            <th>Inicio</th>
-            <td>{{ formatearFecha(sesionDetalle.fechaInicio) }}</td>
-          </tr>
-          <tr v-if="sesionDetalle">
-            <th>Expiración</th>
-            <td>{{ formatearFecha(sesionDetalle.fechaExpiracion) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="bloque">
-      <h3>Personal y roles (Empleados, Empleados_Roles, Roles)</h3>
-      <template v-if="esAdmin()">
-        <p v-if="errorPersonal" class="mensaje-error">{{ errorPersonal }}</p>
-        <p v-if="mensajePersonal" class="mensaje-exito">{{ mensajePersonal }}</p>
-        <p v-if="cargandoPersonal" class="mensaje-estado">Cargando...</p>
-        <p v-else-if="empleados.length === 0" class="mensaje-estado">No hay empleados registrados.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Empleado</th>
-              <th>Correo</th>
-              <th>Rol actual</th>
-              <th>Roles</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
+      <div v-else class="tabla-contenedor">
+        <table>
           <tbody>
-            <tr v-for="emp in empleados" :key="emp.usuarioId">
-              <td>{{ emp.usuarioId }}</td>
-              <td>{{ emp.usuario?.nombre }} {{ emp.usuario?.apellido }}</td>
-              <td>{{ emp.usuario?.email }}</td>
-              <td>{{ emp.usuario?.rol }}</td>
-              <td>
-                <label v-for="rol in roles" :key="rol.id" class="campo-check">
-                  <input
-                    type="checkbox"
-                    :value="rol.id"
-                    v-model="rolesPorEmpleado[emp.usuarioId]"
-                  />
-                  {{ rol.nombre }}
-                </label>
-              </td>
-              <td>
-                <button type="button" @click="guardarRoles(emp.usuarioId)">Guardar roles</button>
-              </td>
+            <tr>
+              <th>Token Bearer</th>
+              <td class="celda-token">{{ tokenActual }}</td>
+            </tr>
+            <tr v-if="sesionDetalle">
+              <th>ID de sesión</th>
+              <td>{{ sesionDetalle.id }}</td>
+            </tr>
+            <tr v-if="sesionDetalle">
+              <th>Inicio</th>
+              <td>{{ formatearFecha(sesionDetalle.fechaInicio) }}</td>
+            </tr>
+            <tr v-if="sesionDetalle">
+              <th>Expiración</th>
+              <td>{{ formatearFecha(sesionDetalle.fechaExpiracion) }}</td>
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Personal y roles (Empleados, Empleados_Roles, Roles)</span></h3>
+      </div>
+      <template v-if="esAdmin()">
+        <p v-if="errorPersonal" class="mensaje-error">{{ errorPersonal }}</p>
+        <p v-if="mensajePersonal" class="mensaje-exito">{{ mensajePersonal }}</p>
+        <p v-if="cargandoPersonal" class="mensaje-estado">Cargando personal...</p>
+        <p v-else-if="empleados.length === 0" class="mensaje-estado">No hay empleados registrados.</p>
+        <div v-else class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Correo</th>
+                <th>Rol actual</th>
+                <th>Roles</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="emp in empleados" :key="emp.usuarioId">
+                <td>{{ emp.usuarioId }}</td>
+                <td>{{ emp.usuario?.nombre }} {{ emp.usuario?.apellido }}</td>
+                <td>{{ emp.usuario?.email }}</td>
+                <td>{{ emp.usuario?.rol }}</td>
+                <td>
+                  <div class="roles-lista">
+                    <label v-for="rol in roles" :key="rol.id" class="campo-check">
+                      <input
+                        type="checkbox"
+                        :value="rol.id"
+                        v-model="rolesPorEmpleado[emp.usuarioId]"
+                      />
+                      {{ rol.nombre }}
+                    </label>
+                  </div>
+                </td>
+                <td class="acciones">
+                  <button type="button" class="btn-secundario" @click="guardarRoles(emp.usuarioId)"><span class="icono icono-guardar" aria-hidden="true"></span><span>Guardar roles</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </template>
       <p v-else class="aviso-info">Solo el administrador puede gestionar empleados y roles.</p>
     </section>

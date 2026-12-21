@@ -205,7 +205,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Clientes, datos fiscales y facturación</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-facturas" aria-hidden="true"></span><span>Clientes, datos fiscales y facturación</span></h2>
 
     <p v-if="!usuarioActual" class="aviso-info">
       Inicia sesión para gestionar datos fiscales y facturas.
@@ -213,7 +213,9 @@ onMounted(() => {
 
     <template v-else>
       <section class="bloque">
-        <h3>Datos fiscales de clientes (Clientes, Clientes_Datos_Fiscales)</h3>
+        <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-facturas" aria-hidden="true"></span><span>Datos fiscales de clientes (Clientes, Clientes_Datos_Fiscales)</span></h3>
+      </div>
         <p v-if="esPersonal()" class="aviso-info">
           Selecciona un cliente de la lista para consultar o editar sus datos fiscales.
         </p>
@@ -253,43 +255,45 @@ onMounted(() => {
           </div>
           <div class="acciones">
             <button type="submit">{{ datoEditandoId ? 'Guardar cambios' : 'Agregar dato fiscal' }}</button>
-            <button v-if="datoEditandoId" type="button" @click="limpiarFormDato">Cancelar</button>
+            <button v-if="datoEditandoId" type="button" @click="limpiarFormDato"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
           </div>
         </form>
 
-        <p v-if="cargandoDatos" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoDatos" class="mensaje-estado">Cargando información</p>
         <p v-else-if="datosFiscales.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>ID Cliente</th>
-              <th>Razón social</th>
-              <th>Documento</th>
-              <th>Tipo</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="d in datosFiscales" :key="d.id">
-              <td>{{ d.id }}</td>
-              <td>{{ d.clienteId }}</td>
-              <td>{{ d.razonSocial }}</td>
-              <td>{{ d.numeroDocumento }}</td>
-              <td>{{ d.tipoDocumento }}</td>
-              <td class="acciones">
-                <button type="button" @click="editarDatoFiscal(d)">Editar</button>
-                <button v-if="esAdmin() || !esPersonal()" type="button" @click="eliminarDatoFiscal(d.id)">
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>ID Cliente</th>
+                <th>Razón social</th>
+                <th>Documento</th>
+                <th>Tipo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="d in datosFiscales" :key="d.id">
+                <td>{{ d.id }}</td>
+                <td>{{ d.clienteId }}</td>
+                <td>{{ d.razonSocial }}</td>
+                <td>{{ d.numeroDocumento }}</td>
+                <td>{{ d.tipoDocumento }}</td>
+                <td class="acciones">
+                  <button type="button" class="btn-secundario" @click="editarDatoFiscal(d)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
+                  <button v-if="esAdmin() || !esPersonal()" type="button" @click="eliminarDatoFiscal(d.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="bloque">
-        <h3>Emitir factura (Facturas)</h3>
+        <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-facturas" aria-hidden="true"></span><span>Emitir factura (Facturas)</span></h3>
+      </div>
         <p v-if="errorFacturas" class="mensaje-error">{{ errorFacturas }}</p>
         <p v-if="mensajeFacturas" class="mensaje-exito">{{ mensajeFacturas }}</p>
 
@@ -344,58 +348,60 @@ onMounted(() => {
           </template>
 
           <div class="acciones">
-            <button type="submit">Emitir factura</button>
+            <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Emitir factura</span></button>
           </div>
         </form>
       </section>
 
       <section class="bloque">
-        <h3>Listado de facturas (Facturas)</h3>
+        <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-facturas" aria-hidden="true"></span><span>Listado de facturas (Facturas)</span></h3>
+      </div>
         <form class="formulario-linea" @submit.prevent="cargarFacturas">
           <div class="campo">
             <label for="f-fac-pago">Filtrar por ID Pago</label>
             <input id="f-fac-pago" v-model="filtroFacturaPagoId" type="number" min="1" />
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
-        <p v-if="cargandoFacturas" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoFacturas" class="mensaje-estado">Cargando información</p>
         <p v-else-if="facturas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Número factura</th>
-              <th>Código autorización</th>
-              <th>Fecha emisión</th>
-              <th>ID Pago</th>
-              <th>Datos fiscales</th>
-              <th>Estado</th>
-              <th v-if="esAdmin()">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="f in facturas" :key="f.id">
-              <td>{{ f.id }}</td>
-              <td>{{ f.numeroFactura }}</td>
-              <td>{{ f.codigoAutorizacion }}</td>
-              <td>{{ formatearFecha(f.fechaEmision) }}</td>
-              <td>#{{ f.pagoId }}</td>
-              <td>
-                <template v-if="f.datoFiscal">
-                  {{ f.datoFiscal.razonSocial }} ({{ f.datoFiscal.tipoDocumento }} {{ f.datoFiscal.numeroDocumento }})
-                </template>
-                <template v-else>{{ f.datoFiscalId }}</template>
-              </td>
-              <td>{{ f.estado }}</td>
-              <td v-if="esAdmin()">
-                <button v-if="f.estado === 'Emitida'" type="button" @click="anularFactura(f.id)">
-                  Anular factura
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Número factura</th>
+                <th>Código autorización</th>
+                <th>Fecha emisión</th>
+                <th>ID Pago</th>
+                <th>Datos fiscales</th>
+                <th>Estado</th>
+                <th v-if="esAdmin()">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="f in facturas" :key="f.id">
+                <td>{{ f.id }}</td>
+                <td>{{ f.numeroFactura }}</td>
+                <td>{{ f.codigoAutorizacion }}</td>
+                <td>{{ formatearFecha(f.fechaEmision) }}</td>
+                <td>#{{ f.pagoId }}</td>
+                <td>
+                  <template v-if="f.datoFiscal">
+                    {{ f.datoFiscal.razonSocial }} ({{ f.datoFiscal.tipoDocumento }} {{ f.datoFiscal.numeroDocumento }})
+                  </template>
+                  <template v-else>{{ f.datoFiscalId }}</template>
+                </td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (f.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ f.estado }}</span></td>
+                <td v-if="esAdmin()">
+                  <button v-if="f.estado === 'Emitida'" type="button" @click="anularFactura(f.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Anular factura</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

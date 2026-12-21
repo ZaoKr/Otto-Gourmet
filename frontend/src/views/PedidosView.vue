@@ -177,27 +177,31 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Pedidos</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Pedidos</span></h2>
 
     <section class="bloque">
-      <h3>Estados de pedido (Estados_Pedido)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Estados de pedido (Estados_Pedido)</span></h3>
+      </div>
       <p v-if="estados.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="est in estados" :key="est.id">
-            <td>{{ est.id }}</td>
-            <td>{{ est.nombre }}</td>
-            <td>{{ est.descripcion || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="est in estados" :key="est.id">
+              <td>{{ est.id }}</td>
+              <td>{{ est.nombre }}</td>
+              <td>{{ est.descripcion || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <p v-if="!usuarioActual" class="aviso-info">
@@ -206,7 +210,9 @@ onMounted(() => {
 
     <template v-else>
       <section class="bloque">
-        <h3>Nuevo pedido (Pedidos, Pedidos_Mesas, Pedidos_Items, Pedidos_Items_Notas)</h3>
+        <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Nuevo pedido (Pedidos, Pedidos_Mesas, Pedidos_Items, Pedidos_Items_Notas)</span></h3>
+      </div>
         <p v-if="error" class="mensaje-error">{{ error }}</p>
         <p v-if="mensaje" class="mensaje-exito">{{ mensaje }}</p>
 
@@ -248,54 +254,56 @@ onMounted(() => {
             <input id="ped-notas" v-model="notasGenerales" type="text" maxlength="255" />
           </div>
 
-          <h3>Productos del pedido</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th>Cantidad (1-20)</th>
-                <th>Nota del plato</th>
-                <th>Quitar</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(item, idx) in itemsNuevo" :key="idx">
-                <td>
-                  <select v-model="item.productoId" required>
-                    <option value="" disabled>Selecciona</option>
-                    <option v-for="prod in productos" :key="prod.id" :value="prod.id">
-                      {{ prod.nombre }} ({{ prod.precio }})
-                    </option>
-                  </select>
-                </td>
-                <td>
-                  <input v-model="item.cantidad" type="number" min="1" max="20" required />
-                </td>
-                <td>
-                  <input v-model="item.notas" type="text" maxlength="150" />
-                </td>
-                <td>
-                  <button type="button" @click="quitarItem(idx)" :disabled="itemsNuevo.length === 1">
-                    Quitar
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Productos del pedido</span></h3>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cantidad (1-20)</th>
+                  <th>Nota del plato</th>
+                  <th>Quitar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, idx) in itemsNuevo" :key="idx">
+                  <td>
+                    <select v-model="item.productoId" required>
+                      <option value="" disabled>Selecciona</option>
+                      <option v-for="prod in productos" :key="prod.id" :value="prod.id">
+                        {{ prod.nombre }} ({{ prod.precio }})
+                      </option>
+                    </select>
+                  </td>
+                  <td>
+                    <input v-model="item.cantidad" type="number" min="1" max="20" required />
+                  </td>
+                  <td>
+                    <input v-model="item.notas" type="text" maxlength="150" />
+                  </td>
+                  <td>
+                    <button type="button" class="btn-peligro" @click="quitarItem(idx)" :disabled="itemsNuevo.length === 1"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Quitar</span></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="acciones">
-            <button type="button" @click="agregarItem">Agregar otro producto</button>
+            <button type="button" class="btn-secundario" @click="agregarItem"><span class="icono icono-agregar" aria-hidden="true"></span><span>Agregar otro producto</span></button>
             <strong>Total estimado: {{ totalCalculado }}</strong>
           </div>
 
           <div class="acciones">
-            <button type="submit">Crear pedido</button>
+            <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Crear pedido</span></button>
           </div>
         </form>
       </section>
 
       <section class="bloque">
-        <h3>Lista de pedidos</h3>
+        <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Lista de pedidos</span></h3>
+      </div>
 
         <form class="formulario-linea" @submit.prevent="cargarPedidos">
           <div class="campo">
@@ -307,81 +315,83 @@ onMounted(() => {
               </option>
             </select>
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
-        <p v-if="cargando" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargando" class="mensaje-estado">Cargando información</p>
         <p v-else-if="pedidos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fecha</th>
-              <th>Usuario</th>
-              <th>Tipo / Mesas</th>
-              <th>Método</th>
-              <th>Estado</th>
-              <th>Total</th>
-              <th>Ítems y notas</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in pedidos" :key="p.id">
-              <td>{{ p.id }}</td>
-              <td>{{ formatearFecha(p.creadoEn) }}</td>
-              <td>{{ p.usuario ? `${p.usuario.nombre} ${p.usuario.apellido}` : p.usuarioId }}</td>
-              <td>
-                <div>{{ p.tipo }}</div>
-                <div v-if="p.mesas && p.mesas.length > 0">
-                  Mesa(s):
-                  <span v-for="(m, i) in p.mesas" :key="m.mesaId">
-                    #{{ m.numeroMesa }}<span v-if="i < p.mesas.length - 1">, </span>
-                  </span>
-                </div>
-              </td>
-              <td>{{ p.metodoPago }}</td>
-              <td>{{ p.estado }}</td>
-              <td>{{ p.total }}</td>
-              <td>
-                <div v-if="p.notas">General: {{ p.notas }}</div>
-                <ul class="lista-simple">
-                  <li v-for="it in p.items" :key="it.id">
-                    {{ it.cantidad }} x {{ it.producto?.nombre || it.productoId }} ({{ it.precioUnitario }})
-                    <span v-if="it.notas"> — Nota: {{ it.notas }}</span>
-                  </li>
-                </ul>
-              </td>
-              <td>
-                <div class="acciones">
-                  <button
-                    v-for="sig in siguientesEstados(p.estado)"
-                    :key="sig"
-                    type="button"
-                    @click="cambiarEstado(p.id, sig)"
-                  >
-                    Pasar a {{ sig }}
-                  </button>
-                </div>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Tipo / Mesas</th>
+                <th>Método</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Ítems y notas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in pedidos" :key="p.id">
+                <td>{{ p.id }}</td>
+                <td>{{ formatearFecha(p.creadoEn) }}</td>
+                <td>{{ p.usuario ? `${p.usuario.nombre} ${p.usuario.apellido}` : p.usuarioId }}</td>
+                <td>
+                  <div>{{ p.tipo }}</div>
+                  <div v-if="p.mesas && p.mesas.length > 0">
+                    Mesa(s):
+                    <span v-for="(m, i) in p.mesas" :key="m.mesaId">
+                      #{{ m.numeroMesa }}<span v-if="i < p.mesas.length - 1">, </span>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ p.metodoPago }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (p.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ p.estado }}</span></td>
+                <td>{{ p.total }}</td>
+                <td>
+                  <div v-if="p.notas">General: {{ p.notas }}</div>
+                  <ul class="lista-simple">
+                    <li v-for="it in p.items" :key="it.id">
+                      {{ it.cantidad }} x {{ it.producto?.nombre || it.productoId }} ({{ it.precioUnitario }})
+                      <span v-if="it.notas"> — Nota: {{ it.notas }}</span>
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  <div class="acciones">
+                    <button
+                      v-for="sig in siguientesEstados(p.estado)"
+                      :key="sig"
+                      type="button"
+                      @click="cambiarEstado(p.id, sig)"
+                    >
+                      Pasar a {{ sig }}
+                    </button>
+                  </div>
 
-                <div v-if="esPersonal()" class="acciones separado">
-                  <template v-if="p.estado === 'Cancelado' || p.estado === 'Entregado' || p.estado === 'Pagado'">
-                    <span>No se puede cambiar la mesa de este pedido.</span>
-                  </template>
-                  <template v-else>
-                    <div class="acciones">
-                      <label v-for="m in mesas" :key="m.id" class="campo-check">
-                        <input type="checkbox" :value="m.numeroMesa" v-model="mesaPorPedido[p.id]" />
-                        Mesa {{ m.numeroMesa }}
-                      </label>
-                    </div>
-                    <button type="button" @click="asignarMesa(p.id)">Guardar mesas</button>
-                  </template>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                  <div v-if="esPersonal()" class="acciones separado">
+                    <template v-if="p.estado === 'Cancelado' || p.estado === 'Entregado' || p.estado === 'Pagado'">
+                      <span>No se puede cambiar la mesa de este pedido.</span>
+                    </template>
+                    <template v-else>
+                      <div class="acciones">
+                        <label v-for="m in mesas" :key="m.id" class="campo-check">
+                          <input type="checkbox" :value="m.numeroMesa" v-model="mesaPorPedido[p.id]" />
+                          Mesa {{ m.numeroMesa }}
+                        </label>
+                      </div>
+                      <button type="button" class="btn-secundario" @click="asignarMesa(p.id)"><span class="icono icono-guardar" aria-hidden="true"></span><span>Guardar mesas</span></button>
+                    </template>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

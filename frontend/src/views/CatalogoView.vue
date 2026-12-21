@@ -288,10 +288,12 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Catálogo y recetas</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-catalogo" aria-hidden="true"></span><span>Catálogo y recetas</span></h2>
 
     <section class="bloque">
-      <h3>Categorías (Categorias)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-catalogo" aria-hidden="true"></span><span>Categorías (Categorias)</span></h3>
+      </div>
       <p v-if="errorCategorias" class="mensaje-error">{{ errorCategorias }}</p>
       <p v-if="mensajeCategorias" class="mensaje-exito">{{ mensajeCategorias }}</p>
 
@@ -309,44 +311,48 @@ onMounted(() => {
           <label for="cat-estado">Activa</label>
         </div>
         <div class="acciones">
-          <button type="submit">{{ catEditandoId ? 'Guardar cambios' : 'Crear categoría' }}</button>
-          <button v-if="catEditandoId" type="button" @click="limpiarFormCategoria">Cancelar</button>
+          <button type="submit"><span class="icono" :class="catEditandoId ? 'icono-guardar' : 'icono-agregar'" aria-hidden="true"></span><span>{{ catEditandoId ? 'Guardar cambios' : 'Crear categoría' }}</span></button>
+          <button v-if="catEditandoId" type="button" @click="limpiarFormCategoria"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
         </div>
       </form>
 
-      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoCategorias" class="mensaje-estado">Cargando información</p>
       <p v-else-if="categorias.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Slug</th>
-            <th>Descripción</th>
-            <th>Estado</th>
-            <th>Productos</th>
-            <th v-if="esAdmin()">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="cat in categorias" :key="cat.id">
-            <td>{{ cat.id }}</td>
-            <td>{{ cat.nombre }}</td>
-            <td>{{ cat.slug }}</td>
-            <td>{{ cat.descripcion || '-' }}</td>
-            <td>{{ cat.estado ? 'Activa' : 'Inactiva' }}</td>
-            <td>{{ cat.cantidadProductos }}</td>
-            <td v-if="esAdmin()" class="acciones">
-              <button type="button" @click="editarCategoria(cat)">Editar</button>
-              <button type="button" @click="eliminarCategoria(cat.id)">Eliminar</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Slug</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              <th>Productos</th>
+              <th v-if="esAdmin()">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="cat in categorias" :key="cat.id">
+              <td>{{ cat.id }}</td>
+              <td>{{ cat.nombre }}</td>
+              <td>{{ cat.slug }}</td>
+              <td>{{ cat.descripcion || '-' }}</td>
+              <td>{{ cat.estado ? 'Activa' : 'Inactiva' }}</td>
+              <td>{{ cat.cantidadProductos }}</td>
+              <td v-if="esAdmin()" class="acciones">
+                <button type="button" class="btn-secundario" @click="editarCategoria(cat)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
+                <button type="button" class="btn-peligro" @click="eliminarCategoria(cat.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="bloque">
-      <h3>Productos (Productos)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-catalogo" aria-hidden="true"></span><span>Productos (Productos)</span></h3>
+      </div>
       <p v-if="errorProductos" class="mensaje-error">{{ errorProductos }}</p>
       <p v-if="mensajeProductos" class="mensaje-exito">{{ mensajeProductos }}</p>
 
@@ -366,11 +372,11 @@ onMounted(() => {
           <input id="filtro-disp" v-model="filtroSoloDisponibles" type="checkbox" />
           <label for="filtro-disp">Solo disponibles</label>
         </div>
-        <button type="submit">Filtrar</button>
+        <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
       </form>
 
       <div v-if="esAdmin()">
-        <h3>{{ prodEditandoId ? 'Editar producto' : 'Nuevo producto' }}</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-info" aria-hidden="true"></span><span>{{ prodEditandoId ? 'Editar producto' : 'Nuevo producto' }}</span></h3>
         <form class="formulario-linea" @submit.prevent="guardarProducto">
           <div class="campo">
             <label for="prod-codigo">Código (opcional)</label>
@@ -404,108 +410,112 @@ onMounted(() => {
             <label for="prod-disp">Disponible</label>
           </div>
           <div class="acciones">
-            <button type="submit">{{ prodEditandoId ? 'Guardar producto' : 'Crear producto' }}</button>
-            <button v-if="prodEditandoId" type="button" @click="limpiarFormProducto">Cancelar</button>
+            <button type="submit"><span class="icono" :class="prodEditandoId ? 'icono-guardar' : 'icono-agregar'" aria-hidden="true"></span><span>{{ prodEditandoId ? 'Guardar producto' : 'Crear producto' }}</span></button>
+            <button v-if="prodEditandoId" type="button" @click="limpiarFormProducto"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
           </div>
         </form>
       </div>
 
-      <p v-if="cargandoProductos" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoProductos" class="mensaje-estado">Cargando información</p>
       <p v-else-if="productos.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Categoría</th>
-            <th>Precio</th>
-            <th>Disponible</th>
-            <th>Imagen (URL)</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="prod in productos" :key="prod.id">
-            <td>{{ prod.id }}</td>
-            <td>{{ prod.codigo }}</td>
-            <td>{{ prod.nombre }}</td>
-            <td>{{ prod.categoria?.nombre || prod.categoriaId }}</td>
-            <td>{{ prod.precio }}</td>
-            <td>{{ prod.disponible ? 'Sí' : 'No' }}</td>
-            <td>{{ prod.imgUrl || '-' }}</td>
-            <td class="acciones">
-              <button type="button" @click="abrirReceta(prod)">Receta</button>
-              <template v-if="esAdmin()">
-                <button type="button" @click="editarProducto(prod)">Editar</button>
-                <button type="button" @click="cambiarDisponibilidad(prod)">
-                  {{ prod.disponible ? 'Desactivar' : 'Activar' }}
-                </button>
-                <button type="button" @click="eliminarProducto(prod.id)">Eliminar</button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Disponible</th>
+              <th>Imagen (URL)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="prod in productos" :key="prod.id">
+              <td>{{ prod.id }}</td>
+              <td>{{ prod.codigo }}</td>
+              <td>{{ prod.nombre }}</td>
+              <td>{{ prod.categoria?.nombre || prod.categoriaId }}</td>
+              <td>{{ prod.precio }}</td>
+              <td>{{ prod.disponible ? 'Sí' : 'No' }}</td>
+              <td>{{ prod.imgUrl || '-' }}</td>
+              <td class="acciones">
+                <button type="button" class="btn-secundario" @click="abrirReceta(prod)"><span class="icono icono-receta" aria-hidden="true"></span><span>Receta</span></button>
+                <template v-if="esAdmin()">
+                  <button type="button" class="btn-secundario" @click="editarProducto(prod)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
+                  <button type="button" class="btn-secundario" @click="cambiarDisponibilidad(prod)">
+                    {{ prod.disponible ? 'Desactivar' : 'Activar' }}
+                  </button>
+                  <button type="button" class="btn-peligro" @click="eliminarProducto(prod.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
+                </template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section v-if="productoReceta" class="bloque">
-      <h3>Receta de: {{ productoReceta.nombre }} (Recetas_Ingredientes)</h3>
-      <p v-if="cargandoReceta" class="mensaje-estado">Cargando...</p>
+      <h3 class="titulo-con-icono"><span class="icono icono-catalogo" aria-hidden="true"></span><span>Receta de: {{ productoReceta.nombre }} (Recetas_Ingredientes)</span></h3>
+      <p v-if="cargandoReceta" class="mensaje-estado">Cargando información</p>
       <p v-if="errorReceta" class="mensaje-error">{{ errorReceta }}</p>
       <p v-if="mensajeReceta" class="mensaje-exito">{{ mensajeReceta }}</p>
 
       <template v-if="!cargandoReceta">
         <p v-if="recetaItems.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>Insumo</th>
-              <th>Cantidad requerida</th>
-              <th>Unidad</th>
-              <th v-if="esAdmin()">Quitar</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(item, idx) in recetaItems" :key="idx">
-              <td>
-                <template v-if="esAdmin()">
-                  <select v-if="insumos.length > 0" v-model="item.insumoId">
-                    <option value="" disabled>Selecciona un insumo</option>
-                    <option v-for="ins in insumos" :key="ins.id" :value="ins.id">
-                      {{ ins.nombre }} ({{ ins.abreviatura }})
-                    </option>
-                  </select>
-                  <input v-else v-model="item.insumoId" type="number" min="1" placeholder="ID insumo" />
-                </template>
-                <template v-else>{{ item.insumo }}</template>
-              </td>
-              <td>
-                <input
-                  v-if="esAdmin()"
-                  v-model="item.cantidadRequerida"
-                  type="number"
-                  step="0.001"
-                  min="0.001"
-                />
-                <span v-else>{{ item.cantidadRequerida }}</span>
-              </td>
-              <td>{{ item.unidadMedida }} ({{ item.abreviatura }})</td>
-              <td v-if="esAdmin()">
-                <button type="button" @click="quitarFilaReceta(idx)">Quitar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>Insumo</th>
+                <th>Cantidad requerida</th>
+                <th>Unidad</th>
+                <th v-if="esAdmin()">Quitar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, idx) in recetaItems" :key="idx">
+                <td>
+                  <template v-if="esAdmin()">
+                    <select v-if="insumos.length > 0" v-model="item.insumoId">
+                      <option value="" disabled>Selecciona un insumo</option>
+                      <option v-for="ins in insumos" :key="ins.id" :value="ins.id">
+                        {{ ins.nombre }} ({{ ins.abreviatura }})
+                      </option>
+                    </select>
+                    <input v-else v-model="item.insumoId" type="number" min="1" placeholder="ID insumo" />
+                  </template>
+                  <template v-else>{{ item.insumo }}</template>
+                </td>
+                <td>
+                  <input
+                    v-if="esAdmin()"
+                    v-model="item.cantidadRequerida"
+                    type="number"
+                    step="0.001"
+                    min="0.001"
+                  />
+                  <span v-else>{{ item.cantidadRequerida }}</span>
+                </td>
+                <td>{{ item.unidadMedida }} ({{ item.abreviatura }})</td>
+                <td v-if="esAdmin()">
+                  <button type="button" class="btn-peligro" @click="quitarFilaReceta(idx)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Quitar</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div v-if="esAdmin()" class="acciones">
-          <button type="button" @click="agregarFilaReceta">Agregar ingrediente</button>
-          <button type="button" @click="guardarReceta">Guardar receta</button>
-          <button type="button" @click="eliminarReceta">Eliminar receta</button>
-          <button type="button" @click="productoReceta = null">Cerrar</button>
+          <button type="button" class="btn-secundario" @click="agregarFilaReceta"><span class="icono icono-agregar" aria-hidden="true"></span><span>Agregar ingrediente</span></button>
+          <button type="button" class="btn-secundario" @click="guardarReceta"><span class="icono icono-guardar" aria-hidden="true"></span><span>Guardar receta</span></button>
+          <button type="button" class="btn-secundario" @click="eliminarReceta">Eliminar receta</button>
+          <button type="button" class="btn-secundario" @click="productoReceta = null"><span class="icono icono-error" aria-hidden="true"></span><span>Cerrar</span></button>
         </div>
         <div v-else class="acciones">
-          <button type="button" @click="productoReceta = null">Cerrar</button>
+          <button type="button" class="btn-secundario" @click="productoReceta = null"><span class="icono icono-error" aria-hidden="true"></span><span>Cerrar</span></button>
         </div>
       </template>
     </section>

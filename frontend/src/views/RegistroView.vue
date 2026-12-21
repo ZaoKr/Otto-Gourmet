@@ -55,10 +55,13 @@ async function registrar() {
 </script>
 
 <template>
-  <div>
-    <h2>Registro de usuario</h2>
+  <div class="vista">
+    <div class="vista-encabezado">
+      <h2 class="titulo-con-icono"><span class="icono icono-perfil" aria-hidden="true"></span><span>Registro de usuario</span></h2>
+      <p class="vista-descripcion">Crea una cuenta para realizar pedidos y reservas.</p>
+    </div>
 
-    <section class="bloque">
+    <section class="bloque bloque-formulario">
       <p v-if="error" class="mensaje-error">{{ error }}</p>
 
       <form @submit.prevent="registrar">
@@ -92,7 +95,7 @@ async function registrar() {
 
         <div class="acciones">
           <button type="submit" :disabled="cargando">
-            {{ cargando ? 'Cargando...' : 'Registrarse' }}
+            {{ cargando ? 'Creando cuenta...' : 'Registrarse' }}
           </button>
           <router-link to="/login">Ya tengo cuenta</router-link>
         </div>

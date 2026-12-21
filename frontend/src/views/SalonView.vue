@@ -187,10 +187,12 @@ onMounted(() => {
 
 <template>
   <div>
-    <h2>Salón y reservaciones</h2>
+    <h2 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Salón y reservaciones</span></h2>
 
     <section class="bloque">
-      <h3>Mesas (Mesas)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Mesas (Mesas)</span></h3>
+      </div>
       <p v-if="errorMesas" class="mensaje-error">{{ errorMesas }}</p>
       <p v-if="mensajeMesas" class="mensaje-exito">{{ mensajeMesas }}</p>
 
@@ -203,11 +205,11 @@ onMounted(() => {
             <option value="false">No disponibles</option>
           </select>
         </div>
-        <button type="submit">Filtrar</button>
+        <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
       </form>
 
       <div v-if="esAdmin()">
-        <h3>{{ mesaEditandoId ? 'Editar mesa' : 'Nueva mesa' }}</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>{{ mesaEditandoId ? 'Editar mesa' : 'Nueva mesa' }}</span></h3>
         <form class="formulario-linea" @submit.prevent="guardarMesa">
           <div class="campo">
             <label for="mesa-num">Número de mesa</label>
@@ -223,45 +225,49 @@ onMounted(() => {
           </div>
           <div class="acciones">
             <button type="submit">{{ mesaEditandoId ? 'Guardar mesa' : 'Crear mesa' }}</button>
-            <button v-if="mesaEditandoId" type="button" @click="limpiarFormMesa">Cancelar</button>
+            <button v-if="mesaEditandoId" type="button" @click="limpiarFormMesa"><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
           </div>
         </form>
       </div>
 
-      <p v-if="cargandoMesas" class="mensaje-estado">Cargando...</p>
+      <p v-if="cargandoMesas" class="mensaje-estado">Cargando información</p>
       <p v-else-if="mesas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-      <table v-else>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Número</th>
-            <th>Capacidad</th>
-            <th>Estado</th>
-            <th v-if="esPersonal()">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="mesa in mesas" :key="mesa.id">
-            <td>{{ mesa.id }}</td>
-            <td>{{ mesa.numeroMesa }}</td>
-            <td>{{ mesa.capacidad }} personas</td>
-            <td>{{ mesa.estado ? 'Disponible' : 'No disponible' }}</td>
-            <td v-if="esPersonal()" class="acciones">
-              <button type="button" @click="cambiarEstadoMesa(mesa)">
-                {{ mesa.estado ? 'Marcar no disponible' : 'Marcar disponible' }}
-              </button>
-              <template v-if="esAdmin()">
-                <button type="button" @click="editarMesa(mesa)">Editar</button>
-                <button type="button" @click="eliminarMesa(mesa.id)">Eliminar</button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Número</th>
+              <th>Capacidad</th>
+              <th>Estado</th>
+              <th v-if="esPersonal()">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="mesa in mesas" :key="mesa.id">
+              <td>{{ mesa.id }}</td>
+              <td>{{ mesa.numeroMesa }}</td>
+              <td>{{ mesa.capacidad }} personas</td>
+              <td><span :class="['estado-pill', mesa.estado ? 'estado-pill--disponible' : 'estado-pill--nodisponible']">{{ mesa.estado ? 'Disponible' : 'No disponible' }}</span></td>
+              <td v-if="esPersonal()" class="acciones">
+                <button type="button" class="btn-secundario" @click="cambiarEstadoMesa(mesa)">
+                  {{ mesa.estado ? 'Marcar no disponible' : 'Marcar disponible' }}
+                </button>
+                <template v-if="esAdmin()">
+                  <button type="button" class="btn-secundario" @click="editarMesa(mesa)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
+                  <button type="button" class="btn-peligro" @click="eliminarMesa(mesa.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
+                </template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="bloque">
-      <h3>Reservaciones (Reservaciones)</h3>
+      <div class="bloque-encabezado">
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Reservaciones (Reservaciones)</span></h3>
+      </div>
       <p v-if="!usuarioActual" class="aviso-info">
         Inicia sesión para crear o consultar reservaciones.
       </p>
@@ -291,10 +297,10 @@ onMounted(() => {
             <label for="res-personas">Personas</label>
             <input id="res-personas" v-model="resCantidadPersonas" type="number" min="1" max="50" required />
           </div>
-          <button type="submit">Crear reservación</button>
+          <button type="submit"><span class="icono icono-agregar" aria-hidden="true"></span><span>Crear reservación</span></button>
         </form>
 
-        <h3>Lista de reservaciones</h3>
+        <h3 class="titulo-con-icono"><span class="icono icono-mesas" aria-hidden="true"></span><span>Lista de reservaciones</span></h3>
         <form class="formulario-linea" @submit.prevent="cargarReservas">
           <div class="campo">
             <label for="f-res-fecha">Fecha</label>
@@ -310,60 +316,58 @@ onMounted(() => {
               <option value="Cancelada">Cancelada</option>
             </select>
           </div>
-          <button type="submit">Filtrar</button>
+          <button type="submit" class="btn-secundario"><span class="icono icono-filtrar" aria-hidden="true"></span><span>Filtrar</span></button>
         </form>
 
-        <p v-if="cargandoReservas" class="mensaje-estado">Cargando...</p>
+        <p v-if="cargandoReservas" class="mensaje-estado">Cargando información</p>
         <p v-else-if="reservas.length === 0" class="mensaje-estado">No hay registros todavía.</p>
-        <table v-else>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Cliente</th>
-              <th>Mesa</th>
-              <th>Fecha y hora</th>
-              <th>Personas</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in reservas" :key="r.id">
-              <td>{{ r.id }}</td>
-              <td>{{ r.clienteNombre || r.clienteId }}</td>
-              <td>Mesa {{ r.numeroMesa }}</td>
-              <td>{{ formatearFecha(r.fechaHora) }}</td>
-              <td>{{ r.cantidadPersonas }}</td>
-              <td>{{ r.estado }}</td>
-              <td class="acciones">
-                <button
-                  v-if="esPersonal() && r.estado === 'Pendiente'"
-                  type="button"
-                  @click="cambiarEstadoReserva(r.id, 'Confirmada')"
-                >
-                  Confirmar
-                </button>
-                <button
-                  v-if="esPersonal() && r.estado === 'Confirmada'"
-                  type="button"
-                  @click="cambiarEstadoReserva(r.id, 'Completada')"
-                >
-                  Completar
-                </button>
-                <button
-                  v-if="r.estado === 'Pendiente' || r.estado === 'Confirmada'"
-                  type="button"
-                  @click="cambiarEstadoReserva(r.id, 'Cancelada')"
-                >
-                  Cancelar
-                </button>
-                <button v-if="esAdmin()" type="button" @click="eliminarReserva(r.id)">
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="tabla-contenedor">
+        <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Mesa</th>
+                <th>Fecha y hora</th>
+                <th>Personas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in reservas" :key="r.id">
+                <td>{{ r.id }}</td>
+                <td>{{ r.clienteNombre || r.clienteId }}</td>
+                <td>Mesa {{ r.numeroMesa }}</td>
+                <td>{{ formatearFecha(r.fechaHora) }}</td>
+                <td>{{ r.cantidadPersonas }}</td>
+                <td><span class="estado-pill" :class="'estado-pill--' + (r.estado || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')">{{ r.estado }}</span></td>
+                <td class="acciones">
+                  <button
+                    v-if="esPersonal() && r.estado === 'Pendiente'"
+                    type="button"
+                    @click="cambiarEstadoReserva(r.id, 'Confirmada')"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    v-if="esPersonal() && r.estado === 'Confirmada'"
+                    type="button"
+                    @click="cambiarEstadoReserva(r.id, 'Completada')"
+                  >
+                    Completar
+                  </button>
+                  <button
+                    v-if="r.estado === 'Pendiente' || r.estado === 'Confirmada'"
+                    type="button"
+                    @click="cambiarEstadoReserva(r.id, 'Cancelada')"
+                  ><span class="icono icono-error" aria-hidden="true"></span><span>Cancelar</span></button>
+                  <button v-if="esAdmin()" type="button" @click="eliminarReserva(r.id)"><span class="icono icono-eliminar" aria-hidden="true"></span><span>Eliminar</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </template>
     </section>
   </div>

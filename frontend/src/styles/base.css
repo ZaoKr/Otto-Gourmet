@@ -1,0 +1,133 @@
+@import './iconos.css';
+@import './variables.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-cuerpo);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  background-image:
+    radial-gradient(1200px 500px at 10% -10%, #f3e6d8 0%, transparent 70%),
+    radial-gradient(800px 400px at 100% 0%, #f6eee6 0%, transparent 70%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-acento);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color var(--transicion);
+}
+a:hover {
+  color: var(--color-acento-hover);
+  text-decoration: underline;
+}
+
+p {
+  margin: 0 0 10px 0;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulos);
+  color: var(--color-texto);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0 0 18px 0;
+  font-size: 30px;
+  letter-spacing: 0.2px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--color-acento-borde);
+  display: inline-block;
+  min-width: 220px;
+}
+
+h3 {
+  margin: 22px 0 12px 0;
+  font-size: 18px;
+  color: #3a2f25;
+}
+h3:first-child {
+  margin-top: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 12px;
+  font-size: 14px;
+  background: var(--color-superficie);
+}
+
+th,
+td {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+th {
+  background-color: #f8f2ec;
+  color: #4a3d32;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--color-borde-fuerte);
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background-color: #fffbf7;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+li {
+  margin-bottom: 4px;
+}
+
+strong {
+  color: #3a2f25;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  body { font-size: 14px; }
+  h2 { font-size: 24px; min-width: 0; display: block; }
+  h3 { font-size: 17px; }
+  th, td { padding: 9px 8px; font-size: 13px; }
+}
