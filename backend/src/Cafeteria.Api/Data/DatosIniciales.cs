@@ -322,7 +322,7 @@ public static class DatosIniciales
         {
             ("Bebidas calientes", "bebidas-calientes", "Cafés, tés y chocolate."),
             ("Bebidas frías", "bebidas-frias", "Cafés fríos, jugos y limonadas."),
-            ("Repostería", "reposteria", "Postres y panadería."),
+            ("Repostería", "reposteria", "Postres y panadería artesanal."),
             ("Comida", "comida", "Sándwiches, empanadas y ensaladas.")
         };
 
@@ -346,9 +346,12 @@ public static class DatosIniciales
 
                 db.Categorias.Add(categoria);
             }
-            else if (string.IsNullOrWhiteSpace(categoria.Descripcion))
+            else
             {
+                categoria.Nombre = nombre;
+                categoria.Slug = slug;
                 categoria.Descripcion = descripcion;
+                if (!categoria.Estado) categoria.Estado = true;
             }
 
             resultado[nombre] = categoria;
@@ -365,64 +368,122 @@ public static class DatosIniciales
     {
         (string Codigo, string Nombre, string Descripcion, decimal Precio, string Categoria, string ImgUrl)[] definiciones =
         {
-            ("CAFE-AMERICANO", "Café americano", "Café negro recién pasado.", 6.00m,
-                "Bebidas calientes", "https://www.nescafe.com/es/sites/default/files/2023-09/1_desk.jpg"),
-            ("CAPPUCCINO", "Cappuccino", "Espresso con leche vaporizada y espuma.", 9.50m,
-                "Bebidas calientes", ""),
-            ("LATTE", "Latte", "Espresso con leche cremosa.", 9.00m,
-                "Bebidas calientes", ""),
+            ("CAFE-AMERICANO", "Café americano", "Café negro recién pasado, intenso y aromático.", 6.00m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80"),
+            ("CAPPUCCINO", "Cappuccino", "Espresso con leche vaporizada y espuma cremosa.", 9.50m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80"),
+            ("LATTE", "Latte", "Espresso suave con abundante leche cremosa.", 9.00m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=600&q=80"),
             ("CHOCOLATE-CALIENTE", "Chocolate caliente", "Chocolate con leche y un toque de canela.", 8.00m,
-                "Bebidas calientes", ""),
-            ("TE-VERDE", "Té verde", "Té verde natural en hebras.", 5.00m,
-                "Bebidas calientes", ""),
-            ("COLD-BREW", "Cold brew", "Café frío preparado lentamente.", 10.00m,
-                "Bebidas frías", ""),
-            ("FRAPPE-DE-CAFE", "Frappé de café", "Café frío con hielo y crema.", 12.50m,
-                "Bebidas frías", ""),
-            ("LIMONADA-FROZEN", "Limonada frozen", "Limón, hielo y un poco de azúcar.", 9.00m,
-                "Bebidas frías", ""),
-            ("JUGO-DE-NARANJA", "Jugo de naranja", "Jugo natural de naranja.", 8.00m,
-                "Bebidas frías", ""),
-            ("CROISSANT", "Croissant", "Croissant de mantequilla.", 6.50m,
-                "Repostería", ""),
-            ("CHEESECAKE", "Cheesecake", "Porción de cheesecake con frutos rojos.", 11.00m,
-                "Repostería", ""),
-            ("MUFFIN-DE-ARANDANOS", "Muffin de arándanos", "Muffin esponjoso con arándanos.", 7.50m,
-                "Repostería", ""),
+                "Bebidas calientes", "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80"),
+            ("TE-VERDE", "Té verde", "Té verde natural en hebras, ligero y refrescante.", 5.00m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?auto=format&fit=crop&w=600&q=80"),
+            ("MOCACCINO", "Mocaccino", "Espresso con chocolate, leche y crema batida.", 11.00m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=600&q=80"),
+            ("MACCHIATO", "Macchiato", "Espresso manchado con un toque de espuma de leche.", 8.50m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=600&q=80"),
+
+            ("COLD-BREW", "Cold brew", "Café frío de extracción lenta, suave y refrescante.", 10.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80"),
+            ("FRAPPE-DE-CAFE", "Frappé de café", "Café frío con hielo y crema batida.", 12.50m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80"),
+            ("LIMONADA-FROZEN", "Limonada frozen", "Limón, hielo y un toque de azúcar.", 9.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1523371683702-7e1e7b7a28c5?auto=format&fit=crop&w=600&q=80"),
+            ("JUGO-DE-NARANJA", "Jugo de naranja", "Jugo natural de naranja recién exprimida.", 8.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80"),
+            ("ICED-LATTE", "Iced latte", "Latte frío servido con hielo.", 10.50m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80"),
+            ("SMOOTHIE-FRUTOS-ROJOS", "Smoothie de frutos rojos", "Batido cremoso de frutos rojos con yogurt.", 13.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=600&q=80"),
+            ("TE-HELADO", "Té helado", "Té negro frío con limón y hielo.", 7.50m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80"),
+
+            ("CROISSANT", "Croissant", "Croissant de mantequilla, hojaldrado y dorado.", 6.50m,
+                "Repostería", "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80"),
+            ("CHEESECAKE", "Cheesecake", "Porción de cheesecake con salsa de frutos rojos.", 11.00m,
+                "Repostería", "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80"),
+            ("MUFFIN-DE-ARANDANOS", "Muffin de arándanos", "Muffin esponjoso con arándanos frescos.", 7.50m,
+                "Repostería", "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=600&q=80"),
             ("BROWNIE", "Brownie", "Brownie de chocolate con nueces.", 6.00m,
-                "Repostería", ""),
-            ("SANDWICH-DE-POLLO", "Sándwich de pollo", "Pan ciabatta con pollo y vegetales.", 13.00m,
-                "Comida", ""),
-            ("EMPANADA-DE-CARNE", "Empanada de carne", "Empanada horneada de carne.", 7.00m,
-                "Comida", ""),
-            ("ENSALADA-CESAR", "Ensalada César", "Lechuga, pollo, queso y aderezo César.", 14.00m,
-                "Comida", "")
+                "Repostería", "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=600&q=80"),
+            ("TIRAMISU", "Tiramisú", "Clásico tiramisú con café y cacao.", 12.00m,
+                "Repostería", "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=600&q=80"),
+            ("TARTA-DE-MANZANA", "Tarta de manzana", "Tarta casera de manzana con canela.", 10.00m,
+                "Repostería", "https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?auto=format&fit=crop&w=600&q=80"),
+            ("GALLETAS-DE-AVENA", "Galletas de avena", "Galletas crujientes de avena y miel.", 5.50m,
+                "Repostería", "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80"),
+
+            ("SANDWICH-DE-POLLO", "Sándwich de pollo", "Pan ciabatta con pollo a la plancha y vegetales frescos.", 13.00m,
+                "Comida", "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80"),
+            ("EMPANADA-DE-CARNE", "Empanada de carne", "Empanada horneada rellena de carne sazonada.", 7.00m,
+                "Comida", "https://images.unsplash.com/photo-1604467715878-83e57e8bc129?auto=format&fit=crop&w=600&q=80"),
+            ("ENSALADA-CESAR", "Ensalada César", "Lechuga, pollo, queso parmesano y aderezo César.", 14.00m,
+                "Comida", "https://images.unsplash.com/photo-1546793665-c74683f339c1?auto=format&fit=crop&w=600&q=80"),
+            ("TOSTADAS-DE-PALTA", "Tostadas de palta", "Pan tostado con palta, tomate cherry y semillas.", 12.00m,
+                "Comida", "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=600&q=80"),
+            ("HAMBURGUESA-CLASICA", "Hamburguesa clásica", "Hamburguesa de carne con queso, lechuga y tomate.", 18.00m,
+                "Comida", "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80"),
+            ("WRAP-VEGETARIANO", "Wrap vegetariano", "Wrap de vegetales frescos con queso crema.", 13.50m,
+                "Comida", "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80"),
+            ("PANQUEQUES", "Panqueques", "Panqueques con miel y frutas.", 10.50m,
+                "Repostería", "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=600&q=80"),
+            ("WAFFLES", "Waffles", "Waffles crujientes con crema y frutos rojos.", 11.50m,
+                "Repostería", "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=600&q=80"),
+            ("MILKSHAKE-CHOCOLATE", "Milkshake de chocolate", "Batido cremoso de chocolate con crema.", 12.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80"),
+            ("CAFE-HELADO", "Café helado", "Café frío servido con hielo y leche.", 9.50m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"),
+            ("PIZZA-MARGARITA", "Pizza margarita", "Pizza individual con tomate, mozzarella y albahaca.", 16.00m,
+                "Comida", "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80"),
+
+            ("TE-CHAI", "Té chai", "Té especiado con leche cremosa.", 8.50m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80"),
+            ("CAFE-CON-LECHE", "Café con leche", "Espresso con leche caliente, clásico y suave.", 8.00m,
+                "Bebidas calientes", "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=600&q=80"),
+            ("JUGO-MANZANA", "Jugo de manzana", "Jugo natural de manzana recién exprimida.", 7.50m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1576506295286-5cda18df43e7?auto=format&fit=crop&w=600&q=80"),
+            ("LIMONADA-CLASICA", "Limonada clásica", "Limonada fresca con limón natural y hielo.", 7.00m,
+                "Bebidas frías", "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80"),
+            ("TARTA-CHOCOLATE", "Tarta de chocolate", "Tarta húmeda de chocolate con ganache.", 12.50m,
+                "Repostería", "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80"),
+            ("DONAS-GLASEADAS", "Donas glaseadas", "Donas suaves con glaseado dulce.", 6.50m,
+                "Repostería", "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=600&q=80"),
+            ("ENSALADA-QUINOA", "Ensalada de quinoa", "Quinoa con vegetales frescos y aderezo ligero.", 15.00m,
+                "Comida", "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"),
+            ("PANINI-JAMON-QUESO", "Panini de jamón y queso", "Panini caliente con jamón, queso y tomate.", 14.50m,
+                "Comida", "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80")
         };
 
         foreach ((string codigo, string nombre, string descripcion, decimal precio, string nombreCategoria, string imgUrl) in definiciones)
         {
-            bool existe = db.Productos.Any(p => p.Codigo == codigo || p.Nombre == nombre);
-
-            if (existe)
-            {
-                continue;
-            }
-
             if (!categorias.TryGetValue(nombreCategoria, out Categoria categoria))
             {
                 continue;
             }
 
-            db.Productos.Add(new Producto
+            Producto producto = db.Productos.FirstOrDefault(p => p.Codigo == codigo || p.Nombre == nombre);
+
+            if (producto == null)
             {
-                Codigo = codigo,
-                Nombre = nombre,
-                Descripcion = descripcion,
-                Precio = precio,
-                ImgUrl = imgUrl,
-                Disponible = true,
-                CategoriaId = categoria.Id
-            });
+                db.Productos.Add(new Producto
+                {
+                    Codigo = codigo,
+                    Nombre = nombre,
+                    Descripcion = descripcion,
+                    Precio = precio,
+                    ImgUrl = imgUrl,
+                    Disponible = true,
+                    CategoriaId = categoria.Id
+                });
+                continue;
+            }
+
+            producto.Nombre = nombre;
+            producto.Descripcion = descripcion;
+            producto.Precio = precio;
+            producto.ImgUrl = imgUrl;
+            producto.CategoriaId = categoria.Id;
+            if (string.IsNullOrWhiteSpace(producto.Codigo)) producto.Codigo = codigo;
         }
 
         db.SaveChanges();
@@ -454,7 +515,18 @@ public static class DatosIniciales
             ("CARNE", "Carne molida", "g", 500m, 2000m),
             ("ARANDANOS", "Arándanos", "g", 200m, 1000m),
             ("NUECES", "Nueces", "g", 200m, 1000m),
-            ("CREMA", "Crema", "ml", 500m, 2000m)
+            ("CREMA", "Crema", "ml", 500m, 2000m),
+            ("PALTA", "Palta", "und", 5m, 20m),
+            ("TOMATE", "Tomate", "und", 5m, 30m),
+            ("YOGURT", "Yogurt", "ml", 500m, 2000m),
+            ("FRUTOS-ROJOS", "Frutos rojos", "g", 200m, 1000m),
+            ("MANZANA", "Manzana", "und", 10m, 40m),
+            ("AVENA", "Avena", "g", 300m, 2000m),
+            ("MIEL", "Miel", "ml", 200m, 1000m),
+            ("CARNE-HAMBURGUESA", "Carne de hamburguesa", "und", 10m, 40m),
+            ("PAN-HAMBURGUESA", "Pan de hamburguesa", "und", 10m, 40m),
+            ("QUESO-LAMINADO", "Queso laminado", "g", 200m, 1000m),
+            ("TORTILLA", "Tortilla de harina", "und", 10m, 50m)
         };
 
         Dictionary<string, Insumo> resultado =
@@ -574,7 +646,48 @@ public static class DatosIniciales
             ("EMPANADA-DE-CARNE", "CARNE", 80m),
             ("ENSALADA-CESAR", "LECHUGA", 1m),
             ("ENSALADA-CESAR", "POLLO", 100m),
-            ("ENSALADA-CESAR", "QUESO", 20m)
+            ("ENSALADA-CESAR", "QUESO", 20m),
+            ("MOCACCINO", "CAFE-GRANO", 18m),
+            ("MOCACCINO", "CHOCOLATE", 20m),
+            ("MOCACCINO", "LECHE", 180m),
+            ("MOCACCINO", "CREMA", 30m),
+            ("ICED-LATTE", "CAFE-GRANO", 18m),
+            ("ICED-LATTE", "LECHE", 200m),
+            ("ICED-LATTE", "AGUA", 50m),
+            ("TIRAMISU", "CAFE-GRANO", 10m),
+            ("TIRAMISU", "QUESO", 80m),
+            ("TIRAMISU", "HUEVOS", 1m),
+            ("TIRAMISU", "AZUCAR", 25m),
+            ("TIRAMISU", "CREMA", 60m),
+            ("MACCHIATO", "CAFE-GRANO", 18m),
+            ("MACCHIATO", "LECHE", 30m),
+            ("SMOOTHIE-FRUTOS-ROJOS", "FRUTOS-ROJOS", 150m),
+            ("SMOOTHIE-FRUTOS-ROJOS", "YOGURT", 150m),
+            ("SMOOTHIE-FRUTOS-ROJOS", "AZUCAR", 10m),
+            ("TE-HELADO", "TE-VERDE-INSUMO", 5m),
+            ("TE-HELADO", "AGUA", 300m),
+            ("TE-HELADO", "LIMON", 1m),
+            ("TE-HELADO", "AZUCAR", 15m),
+            ("TARTA-DE-MANZANA", "HARINA", 120m),
+            ("TARTA-DE-MANZANA", "MANZANA", 2m),
+            ("TARTA-DE-MANZANA", "AZUCAR", 30m),
+            ("TARTA-DE-MANZANA", "MANTEQUILLA", 40m),
+            ("GALLETAS-DE-AVENA", "AVENA", 100m),
+            ("GALLETAS-DE-AVENA", "HARINA", 50m),
+            ("GALLETAS-DE-AVENA", "MIEL", 30m),
+            ("GALLETAS-DE-AVENA", "MANTEQUILLA", 30m),
+            ("TOSTADAS-DE-PALTA", "PAN", 2m),
+            ("TOSTADAS-DE-PALTA", "PALTA", 1m),
+            ("TOSTADAS-DE-PALTA", "TOMATE", 1m),
+            ("HAMBURGUESA-CLASICA", "PAN-HAMBURGUESA", 1m),
+            ("HAMBURGUESA-CLASICA", "CARNE-HAMBURGUESA", 1m),
+            ("HAMBURGUESA-CLASICA", "QUESO-LAMINADO", 30m),
+            ("HAMBURGUESA-CLASICA", "LECHUGA", 1m),
+            ("HAMBURGUESA-CLASICA", "TOMATE", 1m),
+            ("WRAP-VEGETARIANO", "TORTILLA", 1m),
+            ("WRAP-VEGETARIANO", "LECHUGA", 1m),
+            ("WRAP-VEGETARIANO", "TOMATE", 1m),
+            ("WRAP-VEGETARIANO", "QUESO", 30m)
         };
 
         foreach (IGrouping<string, (string Producto, string Insumo, decimal Cantidad)> grupo in recetas.GroupBy(r => r.Producto))

@@ -21,7 +21,7 @@ public class CategoriasController : ControladorBase
     {
         List<CategoriaDto> categorias = await Db.Categorias
             .AsNoTracking()
-            .OrderBy(c => c.Nombre)
+            .OrderBy(c => c.Id)
             .Select(c => new CategoriaDto
             {
                 Id = c.Id,
