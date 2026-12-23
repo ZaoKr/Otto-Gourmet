@@ -147,6 +147,9 @@ public class MovimientosInventarioController : ControladorBase
             return BadRequest(new MensajeDto { Mensaje = "El ajuste no puede ser cero." });
         }
 
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+
         Insumo insumo = await Db.Insumos
             .Include(i => i.UnidadMedida)
             .Include(i => i.MovimientosInventario)
@@ -201,7 +204,20 @@ public class MovimientosInventarioController : ControladorBase
 
         insumo.Stock = Math.Round(nuevoStock, 3);
 
-        await Db.SaveChangesAsync();
+        try
+        {
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+        }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "El stock fue actualizado por otra persona. Vuelve a intentarlo."
+            });
+        }
 
         MovimientoInventario creado = await Db.MovimientosInventario
             .Include(m => m.Insumo)

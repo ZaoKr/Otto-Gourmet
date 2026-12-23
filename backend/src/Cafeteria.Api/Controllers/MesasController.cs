@@ -166,22 +166,38 @@ public class MesasController : ControladorBase
             return ErrorSoloEmpleado();
         }
 
-        Mesa mesa = await Db.Mesas.FindAsync(id);
-
-        if (mesa == null)
-        {
-            return NoEncontrado("No existe la mesa.");
-        }
-
         if (request == null)
         {
             return BadRequest(new MensajeDto { Mensaje = "Falta indicar el estado de la mesa." });
         }
 
-        mesa.Estado = request.Estado;
-        await Db.SaveChangesAsync();
+        await using var transaccion = await Db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
 
-        return Ok(mesa.ToDto());
+        try
+        {
+            Mesa mesa = await Db.Mesas.FindAsync(id);
+
+            if (mesa == null)
+            {
+                return NoEncontrado("No existe la mesa.");
+            }
+
+            mesa.Estado = request.Estado;
+            await Db.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return Ok(mesa.ToDto());
+        }
+        catch (Exception ex) when (EsConflictoDeConcurrencia(ex))
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto
+            {
+                Mensaje = "La mesa fue actualizada por otra persona. Vuelve a intentarlo."
+            });
+        }
     }
 
     [HttpDelete("{id}")]

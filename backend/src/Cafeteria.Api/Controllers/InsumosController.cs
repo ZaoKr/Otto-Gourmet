@@ -203,21 +203,35 @@ public class InsumosController : ControladorBase
         };
 
         Db.Insumos.Add(insumo);
-        await Db.SaveChangesAsync();
 
-        if (request.StockInicial > 0)
+        await using var transaccion = await Db.Database.BeginTransactionAsync();
+
+        try
         {
-            Db.MovimientosInventario.Add(new MovimientoInventario
-            {
-                InsumoId = insumo.Id,
-                UsuarioId = usuario.Id,
-                TipoMovimiento = "Entrada",
-                Cantidad = Math.Round(request.StockInicial, 3),
-                Fecha = Reloj.Ahora(),
-                Descripcion = "Stock inicial"
-            });
-
             await Db.SaveChangesAsync();
+
+            if (request.StockInicial > 0)
+            {
+                Db.MovimientosInventario.Add(new MovimientoInventario
+                {
+                    InsumoId = insumo.Id,
+                    UsuarioId = usuario.Id,
+                    TipoMovimiento = "Entrada",
+                    Cantidad = Math.Round(request.StockInicial, 3),
+                    Fecha = Reloj.Ahora(),
+                    Descripcion = "Stock inicial"
+                });
+
+                await Db.SaveChangesAsync();
+            }
+
+            await transaccion.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            await transaccion.RollbackAsync();
+
+            return Conflict(new MensajeDto { Mensaje = "Ya existe un insumo con ese nombre o código." });
         }
 
         Insumo creado = await Db.Insumos
