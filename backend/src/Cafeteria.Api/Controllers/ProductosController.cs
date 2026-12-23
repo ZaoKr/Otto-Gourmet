@@ -498,7 +498,7 @@ public class ProductosController : ControladorBase
             return "";
         }
 
-        string normalizado = texto.Normalize(NormalizationForm.FormD);
+        string normalizado = texto.Trim().Normalize(NormalizationForm.FormD);
         StringBuilder resultado = new StringBuilder();
 
         foreach (char c in normalizado)

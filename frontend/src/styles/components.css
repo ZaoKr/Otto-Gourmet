@@ -195,13 +195,13 @@ button:hover:not(:disabled),
 }
 
 /* Secondary: buttons explicitly marked type="button" or .btn-secundario */
-button[type="button"],
+button[type="button"]:not(.btn-peligro),
 .btn-secundario {
   background-color: #fff;
   color: #5a4636;
   border-color: #d8cabb;
 }
-button[type="button"]:hover:not(:disabled),
+button[type="button"]:not(.btn-peligro):hover:not(:disabled),
 .btn-secundario:hover:not(:disabled) {
   background-color: #fbf6f1;
   border-color: #c9b39b;
@@ -252,43 +252,12 @@ button[type="button"]:hover:not(:disabled),
   color: #246147;
   background-color: var(--color-exito-suave);
   border-color: var(--color-exito-borde);
-  padding-left: 38px;
-  position: relative;
-}
-.mensaje-exito::before {
-  content: "✓";
-  position: absolute;
-  left: 14px;
-  top: 11px;
-  color: #2f7a57;
-  font-weight: 700;
 }
 
 .aviso-info {
   color: #6a4d32;
   background-color: var(--color-info-suave);
   border-color: var(--color-info-borde);
-  padding-left: 38px;
-  position: relative;
-}
-.aviso-info::before {
-  content: "i";
-  position: absolute;
-  left: 16px;
-  top: 10px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #efe3d3;
-  color: #7a5a3a;
-  font-size: 12px;
-  font-weight: 700;
-  font-style: italic;
-  font-family: Georgia, serif;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
 }
 
 .acciones {
@@ -374,6 +343,8 @@ td.acciones button {
 
 /* Empty state icon override */
 .mensaje-estado::before {
+  content: "";
+  display: block;
   width: 38px; height: 38px;
   margin: 0 auto 10px auto;
   border: none; border-top: none; border-radius: 0;
@@ -428,7 +399,58 @@ tbody tr:hover {
 }
 
 /* Subtle badges/pills spacing in table */
+.estado-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--color-borde);
+  background-color: var(--color-fondo-suave);
+  color: var(--color-texto-suave);
+}
+.estado-pill--activo,
+.estado-pill--abierta,
+.estado-pill--disponible,
+.estado-pill--emitida,
+.estado-pill--listo,
+.estado-pill--entregado,
+.estado-pill--pagado,
+.estado-pill--confirmada,
+.estado-pill--completada {
+  background-color: var(--color-exito-suave);
+  border-color: var(--color-exito-borde);
+  color: var(--color-exito);
+}
+.estado-pill--pendiente,
+.estado-pill--enpreparacion {
+  background-color: var(--color-acento-suave);
+  border-color: var(--color-acento-borde);
+  color: var(--color-acento-hover);
+}
+.estado-pill--anulado,
+.estado-pill--anulada,
+.estado-pill--cancelado,
+.estado-pill--cancelada,
+.estado-pill--nodisponible {
+  background-color: var(--color-peligro-suave);
+  border-color: var(--color-peligro-borde);
+  color: var(--color-peligro);
+}
+.estado-pill--cerrada,
+.estado-pill--inactivo {
+  background-color: var(--color-info-suave);
+  border-color: var(--color-info-borde);
+  color: var(--color-texto-suave);
+}
 td .estado-pill { margin: 2px 0; }
+
+.celda-token {
+  word-break: break-all;
+}
 
 /* Primary action emphasis in top-level form actions */
 form > .acciones > button[type="submit"],

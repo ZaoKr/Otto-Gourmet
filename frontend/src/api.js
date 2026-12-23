@@ -54,6 +54,7 @@ export function actualizarUsuario(usuario) {
 export function limpiarSesion() {
   localStorage.removeItem('token')
   localStorage.removeItem('usuario')
+  localStorage.removeItem('otto_pedido_carrito')
   tokenActual.value = ''
   usuarioActual.value = null
   sesionDetalle.value = null

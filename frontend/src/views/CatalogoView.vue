@@ -554,6 +554,7 @@ onMounted(() => {
         </div>
         <div v-for="item in carrito" :key="item.productoId" class="carrito-item">
           <img v-if="item.imgUrl" :src="item.imgUrl" :alt="item.nombre" class="carrito-img" loading="lazy" />
+          <span v-else class="carrito-img"></span>
           <span class="carrito-nombre">{{ item.nombre }}</span>
           <span>{{ item.precio }}</span>
           <div class="acciones">
@@ -564,7 +565,7 @@ onMounted(() => {
           </div>
         </div>
         <div class="acciones">
-          <router-link to="/pedidos" class="btn-primario">Continuar con el pedido</router-link>
+          <router-link to="/pedidos" class="btn btn-primario">Continuar con el pedido</router-link>
           <button type="button" class="btn-secundario" @click="vaciarCarrito">Vaciar carrito</button>
         </div>
       </div>
@@ -648,7 +649,7 @@ onMounted(() => {
   margin-top: 18px;
   padding: 16px;
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio-md);
+  border-radius: var(--radio-sm);
   background: #fff;
 }
 
@@ -678,5 +679,9 @@ onMounted(() => {
 
 .carrito-nombre {
   min-width: 0;
+}
+
+.carrito-item .acciones {
+  margin-top: 0;
 }
 </style>

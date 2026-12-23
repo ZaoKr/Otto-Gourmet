@@ -26,9 +26,24 @@ header.cabecera {
 
 .marca {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   text-decoration: none;
+}
+
+.logo-marca {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-svg {
+  width: 42px;
+  height: 42px;
+  display: block;
 }
 
 .marca-nombre {

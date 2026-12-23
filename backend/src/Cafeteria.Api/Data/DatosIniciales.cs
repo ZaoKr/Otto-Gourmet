@@ -346,12 +346,9 @@ public static class DatosIniciales
 
                 db.Categorias.Add(categoria);
             }
-            else
+            else if (string.IsNullOrWhiteSpace(categoria.Descripcion))
             {
-                categoria.Nombre = nombre;
-                categoria.Slug = slug;
                 categoria.Descripcion = descripcion;
-                if (!categoria.Estado) categoria.Estado = true;
             }
 
             resultado[nombre] = categoria;
@@ -475,15 +472,24 @@ public static class DatosIniciales
                     Disponible = true,
                     CategoriaId = categoria.Id
                 });
-                continue;
             }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(producto.Codigo))
+                {
+                    producto.Codigo = codigo;
+                }
 
-            producto.Nombre = nombre;
-            producto.Descripcion = descripcion;
-            producto.Precio = precio;
-            producto.ImgUrl = imgUrl;
-            producto.CategoriaId = categoria.Id;
-            if (string.IsNullOrWhiteSpace(producto.Codigo)) producto.Codigo = codigo;
+                if (string.IsNullOrWhiteSpace(producto.Descripcion))
+                {
+                    producto.Descripcion = descripcion;
+                }
+
+                if (string.IsNullOrWhiteSpace(producto.ImgUrl))
+                {
+                    producto.ImgUrl = imgUrl;
+                }
+            }
         }
 
         db.SaveChanges();

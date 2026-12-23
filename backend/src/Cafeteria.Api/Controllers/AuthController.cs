@@ -179,7 +179,7 @@ public class AuthController : ControladorBase
     {
         string autorizacion = Request.Headers.Authorization.ToString();
 
-        if (!autorizacion.StartsWith("Bearer "))
+        if (!autorizacion.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
             return Ok(new MensajeDto { Mensaje = "Sesión cerrada." });
         }
