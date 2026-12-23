@@ -1,6 +1,12 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { apiFetch, construirQuery, esAdmin, esPersonal } from '../api'
+
+const CLAVE_CARRITO = 'otto_pedido_carrito'
+const carrito = ref(leerCarrito())
+const totalCarrito = computed(() =>
+  carrito.value.reduce((suma, item) => suma + Number(item.precio) * Number(item.cantidad), 0).toFixed(2)
+)
 
 // Categorías
 const categorias = ref([])
@@ -119,6 +125,80 @@ async function cargarProductos() {
   } finally {
     cargandoProductos.value = false
   }
+}
+
+function leerCarrito() {
+  try {
+    const datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || '[]')
+    if (!Array.isArray(datos)) return []
+
+    return datos
+      .filter((item) => Number(item.productoId) > 0 && Number(item.cantidad) > 0)
+      .map((item) => ({
+        productoId: Number(item.productoId),
+        nombre: item.nombre || '',
+        precio: Number(item.precio) || 0,
+        imgUrl: item.imgUrl || '',
+        cantidad: Math.min(20, Number(item.cantidad)),
+        notas: item.notas || ''
+      }))
+  } catch {
+    return []
+  }
+}
+
+function guardarCarrito() {
+  localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito.value))
+}
+
+function agregarAlPedido(prod) {
+  if (!prod.disponible) return
+
+  const existente = carrito.value.find((item) => item.productoId === prod.id)
+
+  if (existente) {
+    existente.cantidad = Math.min(20, Number(existente.cantidad) + 1)
+    existente.precio = Number(prod.precio)
+    existente.imgUrl = prod.imgUrl || ''
+  } else {
+    carrito.value.push({
+      productoId: prod.id,
+      nombre: prod.nombre,
+      precio: Number(prod.precio),
+      imgUrl: prod.imgUrl || '',
+      cantidad: 1,
+      notas: ''
+    })
+  }
+
+  guardarCarrito()
+  mensajeProductos.value = `${prod.nombre} agregado al pedido.`
+  errorProductos.value = ''
+}
+
+function cambiarCantidadCarrito(productoId, delta) {
+  const item = carrito.value.find((p) => p.productoId === productoId)
+  if (!item) return
+
+  const cantidad = Number(item.cantidad) + delta
+
+  if (cantidad <= 0) {
+    quitarDelCarrito(productoId)
+    return
+  }
+
+  item.cantidad = Math.min(20, cantidad)
+  guardarCarrito()
+}
+
+function quitarDelCarrito(productoId) {
+  carrito.value = carrito.value.filter((item) => item.productoId !== productoId)
+  guardarCarrito()
+}
+
+function vaciarCarrito() {
+  carrito.value = []
+  localStorage.removeItem(CLAVE_CARRITO)
 }
 
 function editarProducto(prod) {
@@ -422,26 +502,37 @@ onMounted(() => {
         <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Código</th>
+              <th v-if="esPersonal()">ID</th>
+              <th v-if="esPersonal()">Código</th>
               <th>Nombre</th>
               <th>Categoría</th>
               <th>Precio</th>
               <th>Disponible</th>
-              <th>Imagen (URL)</th>
+              <th>Imagen</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="prod in productos" :key="prod.id">
-              <td>{{ prod.id }}</td>
-              <td>{{ prod.codigo }}</td>
+              <td v-if="esPersonal()">{{ prod.id }}</td>
+              <td v-if="esPersonal()">{{ prod.codigo }}</td>
               <td>{{ prod.nombre }}</td>
               <td>{{ prod.categoria?.nombre || prod.categoriaId }}</td>
               <td>{{ prod.precio }}</td>
               <td>{{ prod.disponible ? 'Sí' : 'No' }}</td>
-              <td>{{ prod.imgUrl || '-' }}</td>
+              <td>
+                <img v-if="prod.imgUrl" :src="prod.imgUrl" :alt="prod.nombre" class="producto-img" loading="lazy" />
+                <span v-else>-</span>
+              </td>
               <td class="acciones">
+                <button
+                  type="button"
+                  class="btn-secundario"
+                  :disabled="!prod.disponible"
+                  @click="agregarAlPedido(prod)"
+                >
+                  <span class="icono icono-pedidos" aria-hidden="true"></span><span>Agregar al pedido</span>
+                </button>
                 <button type="button" class="btn-secundario" @click="abrirReceta(prod)"><span class="icono icono-receta" aria-hidden="true"></span><span>Receta</span></button>
                 <template v-if="esAdmin()">
                   <button type="button" class="btn-secundario" @click="editarProducto(prod)"><span class="icono icono-editar" aria-hidden="true"></span><span>Editar</span></button>
@@ -454,6 +545,28 @@ onMounted(() => {
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div v-if="carrito.length > 0" class="carrito">
+        <div class="carrito-encabezado">
+          <h3 class="titulo-con-icono"><span class="icono icono-pedidos" aria-hidden="true"></span><span>Carrito del pedido</span></h3>
+          <strong>Total: {{ totalCarrito }}</strong>
+        </div>
+        <div v-for="item in carrito" :key="item.productoId" class="carrito-item">
+          <img v-if="item.imgUrl" :src="item.imgUrl" :alt="item.nombre" class="carrito-img" loading="lazy" />
+          <span class="carrito-nombre">{{ item.nombre }}</span>
+          <span>{{ item.precio }}</span>
+          <div class="acciones">
+            <button type="button" @click="cambiarCantidadCarrito(item.productoId, -1)">-</button>
+            <span>{{ item.cantidad }}</span>
+            <button type="button" @click="cambiarCantidadCarrito(item.productoId, 1)">+</button>
+            <button type="button" class="btn-peligro" @click="quitarDelCarrito(item.productoId)">Quitar</button>
+          </div>
+        </div>
+        <div class="acciones">
+          <router-link to="/pedidos" class="btn-primario">Continuar con el pedido</router-link>
+          <button type="button" class="btn-secundario" @click="vaciarCarrito">Vaciar carrito</button>
+        </div>
       </div>
     </section>
 
@@ -521,3 +634,49 @@ onMounted(() => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.producto-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+.carrito {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: #fff;
+}
+
+.carrito-encabezado {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.carrito-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-borde);
+}
+
+.carrito-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.carrito-nombre {
+  min-width: 0;
+}
+</style>

@@ -31,15 +31,6 @@ public class ProductosController : ControladorBase
             consulta = consulta.Where(p => p.CategoriaId == categoriaId.Value);
         }
 
-        if (!string.IsNullOrWhiteSpace(buscar))
-        {
-            string texto = buscar.Trim().ToLower();
-
-            consulta = consulta.Where(p =>
-                p.Nombre.ToLower().Contains(texto) ||
-                (p.Descripcion ?? "").ToLower().Contains(texto));
-        }
-
         if (soloDisponibles)
         {
             consulta = consulta.Where(p => p.Disponible);
@@ -48,6 +39,19 @@ public class ProductosController : ControladorBase
         List<Producto> productos = await consulta
             .OrderBy(p => p.Nombre)
             .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            string texto = Normalizar(buscar);
+
+            productos = productos
+                .Where(p =>
+                    Normalizar(p.Nombre).Contains(texto) ||
+                    Normalizar(p.Codigo ?? "").Contains(texto))
+                .OrderByDescending(p => Normalizar(p.Nombre).StartsWith(texto))
+                .ThenBy(p => p.Nombre)
+                .ToList();
+        }
 
         return Ok(productos.Select(p => p.ToDto()).ToList());
     }
@@ -134,7 +138,7 @@ public class ProductosController : ControladorBase
         }
         else
         {
-            codigo = await GenerarCodigoUnico(nombre);
+            codigo = await GenerarCodigoUnico();
         }
 
         Producto producto = new Producto
@@ -474,19 +478,38 @@ public class ProductosController : ControladorBase
             .ToListAsync();
     }
 
-    private async Task<string> GenerarCodigoUnico(string nombre)
+    private async Task<string> GenerarCodigoUnico()
     {
-        string baseCodigo = Slugify(nombre).ToUpperInvariant();
-        string candidato = baseCodigo;
-        int sufijo = 2;
-
-        while (await Db.Productos.AnyAsync(p => p.Codigo == candidato))
+        while (true)
         {
-            candidato = baseCodigo + "-" + sufijo;
-            sufijo++;
+            string candidato = "PRD-" + Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
+
+            if (!await Db.Productos.AnyAsync(p => p.Codigo == candidato))
+            {
+                return candidato;
+            }
+        }
+    }
+
+    private static string Normalizar(string texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return "";
         }
 
-        return candidato;
+        string normalizado = texto.Normalize(NormalizationForm.FormD);
+        StringBuilder resultado = new StringBuilder();
+
+        foreach (char c in normalizado)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                resultado.Append(char.ToLowerInvariant(c));
+            }
+        }
+
+        return resultado.ToString();
     }
 
     private static string Slugify(string texto)

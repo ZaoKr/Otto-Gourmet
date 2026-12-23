@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { apiFetch, construirQuery, esPersonal, formatearFecha, usuarioActual } from '../api'
 
+const CLAVE_CARRITO = 'otto_pedido_carrito'
+
 const estados = ref([])
 const pedidos = ref([])
 const productos = ref([])
@@ -55,6 +57,41 @@ async function cargarCatalogoParaPedido() {
   } catch (err) {
     error.value = err.message
   }
+}
+
+function cargarCarrito() {
+  let datos = []
+
+  try {
+    datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || '[]')
+  } catch {
+    return
+  }
+
+  if (!Array.isArray(datos) || datos.length === 0) return
+
+  const items = []
+
+  for (const dato of datos) {
+    const productoId = Number(dato.productoId)
+    const existe = productos.value.some((p) => p.id === productoId && p.disponible)
+    if (!existe || items.some((i) => i.productoId === productoId)) continue
+
+    items.push({
+      productoId,
+      cantidad: Math.min(20, Math.max(1, Number(dato.cantidad) || 1)),
+      notas: dato.notas || ''
+    })
+  }
+
+  if (items.length === 0) return
+
+  itemsNuevo.value = items
+  mensaje.value = 'Productos del carrito agregados al pedido.'
+}
+
+function productoDeItem(item) {
+  return productos.value.find((p) => p.id === Number(item.productoId))
 }
 
 async function cargarPedidos() {
@@ -115,6 +152,7 @@ async function crearPedido() {
     }
 
     await apiFetch('/pedidos', { method: 'POST', body: cuerpo })
+    localStorage.removeItem(CLAVE_CARRITO)
     mensaje.value = 'Pedido creado correctamente.'
     notasGenerales.value = ''
     mesasSeleccionadas.value = []
@@ -166,11 +204,12 @@ function siguientesEstados(estadoActual) {
   return []
 }
 
-onMounted(() => {
-  cargarEstados()
-  cargarCatalogoParaPedido()
+onMounted(async () => {
+  await cargarEstados()
+  await cargarCatalogoParaPedido()
+  cargarCarrito()
   if (usuarioActual.value) {
-    cargarPedidos()
+    await cargarPedidos()
   }
 })
 </script>
@@ -259,6 +298,7 @@ onMounted(() => {
             <table>
               <thead>
                 <tr>
+                  <th>Imagen</th>
                   <th>Producto</th>
                   <th>Cantidad (1-20)</th>
                   <th>Nota del plato</th>
@@ -267,6 +307,16 @@ onMounted(() => {
               </thead>
               <tbody>
                 <tr v-for="(item, idx) in itemsNuevo" :key="idx">
+                  <td>
+                    <img
+                      v-if="productoDeItem(item)?.imgUrl"
+                      :src="productoDeItem(item).imgUrl"
+                      :alt="productoDeItem(item).nombre"
+                      class="pedido-img"
+                      loading="lazy"
+                    />
+                    <span v-else>-</span>
+                  </td>
                   <td>
                     <select v-model="item.productoId" required>
                       <option value="" disabled>Selecciona</option>
@@ -396,3 +446,13 @@ onMounted(() => {
     </template>
   </div>
 </template>
+
+<style scoped>
+.pedido-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+</style>
